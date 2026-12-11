@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>折径 · 目录变更值守</title>
+  <link rel="stylesheet" href="/desk.css">
+  <script type="module" src="/desk.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="mark" aria-hidden="true">折</div>
+    <div><h1>折径</h1><p>目录变更值守</p></div>
+    <p id="connection" role="status">正在连接采集进程</p>
+    <a class="button transit" href="/v1/handoff">下载保留区间 ↓</a>
+  </header>
+  <main>
+    <section class="coverage" aria-labelledby="coverage-title">
+      <div class="heading"><h2 id="coverage-title">目录覆盖</h2><span id="process">等待读取</span></div>
+      <div id="roots" class="roots"></div>
+    </section>
+    <div class="workbench">
+      <section class="stream" aria-labelledby="stream-title">
+        <div class="heading"><div><h2 id="stream-title">变更交付</h2><p id="range">等待历史位置</p></div><button id="resume" hidden>从保留线继续</button></div>
+        <p id="gap" class="notice" role="alert" hidden></p>
+        <div class="scroll"><table>
+          <thead><tr><th>位置</th><th>操作</th><th>从</th><th>到</th><th>代次</th></tr></thead>
+          <tbody id="changes"><tr id="empty"><td colspan="5">等待监听目录产生变更</td></tr></tbody>
+        </table></div>
+      </section>
+      <aside aria-label="采集控制">
+        <section class="control">
+          <div class="heading"><h2>采集策略</h2><output id="revision">—</output></div>
+          <form id="settings">
+            <label>移动等待 <span>毫秒</span><input name="pair_ms" type="number" min="20" max="2000" required disabled></label>
+            <label>历史保留 <span>条</span><input name="retention" type="number" min="16" max="8192" required disabled></label>
+            <label class="toggle"><input name="hide_dot" type="checkbox" disabled> 静默纯隐藏名变更</label>
+            <button type="submit" disabled>发布策略</button>
+          </form>
+          <form id="restore"><label>历史代次<select name="revision" aria-label="历史代次" disabled></select></label><button type="submit" disabled>复原</button></form>
+          <p id="policy-status" role="status"></p>
+        </section>
+        <section class="counters">
+          <div class="heading"><h2>运行计数</h2><span>当前进程</span></div>
+          <dl id="counters"></dl>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

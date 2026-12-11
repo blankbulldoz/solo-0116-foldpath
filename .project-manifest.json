@@ -1,0 +1,287 @@
+{
+  "schema_version": 1,
+  "project_name": "solo-0116-foldpath",
+  "project_shape": "fullstack",
+  "modules": [
+    {
+      "id": "transport",
+      "purpose": "HTTP 服务和控制输入的边界",
+      "paths": [
+        "foldpath/server.py",
+        "foldpath/http_body.py",
+        "foldpath/routes.py",
+        "foldpath/model.py",
+        "foldpath/__main__.py",
+        "foldpath/inputs.py"
+      ]
+    },
+    {
+      "id": "kernel",
+      "purpose": "内核订阅、通知边界和文件名原字节",
+      "paths": [
+        "foldpath/linux_watch.py",
+        "foldpath/kernel_events.py"
+      ]
+    },
+    {
+      "id": "coverage",
+      "purpose": "真实目录身份、监听接入与失联",
+      "paths": [
+        "foldpath/roots.py"
+      ]
+    },
+    {
+      "id": "capture",
+      "purpose": "内核消息编排、配对与静默",
+      "paths": [
+        "foldpath/engine.py",
+        "foldpath/ingest.py",
+        "foldpath/pairing.py",
+        "foldpath/visibility.py"
+      ]
+    },
+    {
+      "id": "journal",
+      "purpose": "序列化位置、保留预算和长等待读取",
+      "paths": [
+        "foldpath/journal.py",
+        "foldpath/cursor.py"
+      ]
+    },
+    {
+      "id": "policy",
+      "purpose": "条件代次、参数校验和操作复原",
+      "paths": [
+        "foldpath/control.py",
+        "foldpath/options.py",
+        "foldpath/revisions.py"
+      ]
+    },
+    {
+      "id": "runtime",
+      "purpose": "外部可交叉核对的进程及内核计数",
+      "paths": [
+        "foldpath/counters.py"
+      ]
+    },
+    {
+      "id": "handoff",
+      "purpose": "冻结历史切面并为旧读者生成离线原件",
+      "paths": [
+        "foldpath/handoff.py"
+      ]
+    },
+    {
+      "id": "workbench",
+      "purpose": "呈现待处置目录、可继续游标和条件发布表单",
+      "paths": [
+        "foldpath/assets.py",
+        "web/client.js",
+        "web/cover.js",
+        "web/desk.css",
+        "web/desk.js",
+        "web/flow.js",
+        "web/index.html",
+        "web/policies.js"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "move",
+      "name": "交付跨目录移动",
+      "entry": "GET /v1/feed",
+      "success": "两个监听根之间的移动只有一条记录并有两端",
+      "failure": "移动到未监听目录按单边结清",
+      "module_ids": [
+        "transport",
+        "kernel",
+        "coverage",
+        "capture",
+        "journal"
+      ],
+      "steps": [
+        "接收两端变更",
+        "按可用覆盖交付"
+      ],
+      "verification": "docker run --rm foldpath:0116 python -m examples.workflows move && docker run --rm foldpath:0116 python -m examples.workflows move --contrast"
+    },
+    {
+      "id": "half",
+      "name": "按等待窗结清单边",
+      "entry": "GET /v1/feed",
+      "success": "仅收到一侧时，保留旧代并在约定窗内收尾",
+      "failure": "在线缩短窗口不可改变已经入槽的截止时间",
+      "module_ids": [
+        "transport",
+        "capture",
+        "policy",
+        "journal"
+      ],
+      "steps": [
+        "接住单边",
+        "等待既有截止"
+      ],
+      "verification": "docker run --rm foldpath:0116 python -m examples.workflows half && docker run --rm foldpath:0116 python -m examples.workflows half --contrast"
+    },
+    {
+      "id": "hidden",
+      "name": "控制隐藏名噪声",
+      "entry": "POST /v1/policies 与 GET /v1/feed",
+      "success": "仅完全隐藏的事件受抑制",
+      "failure": "半隐藏移动不得丢掉可见端或对端",
+      "module_ids": [
+        "transport",
+        "capture",
+        "policy",
+        "journal"
+      ],
+      "steps": [
+        "发布静默策略",
+        "核对公开移动两端"
+      ],
+      "verification": "docker run --rm foldpath:0116 python -m examples.workflows hidden && docker run --rm foldpath:0116 python -m examples.workflows hidden --contrast"
+    },
+    {
+      "id": "feed",
+      "name": "从保存位置领取一页",
+      "entry": "GET /v1/feed",
+      "success": "有序分页推进并可长等新记录",
+      "failure": "位置过期 410、超前或外实例 409",
+      "module_ids": [
+        "transport",
+        "capture",
+        "journal"
+      ],
+      "steps": [
+        "由当前保留窗验证位置",
+        "返回数据或完整边界"
+      ],
+      "verification": "docker run --rm foldpath:0116 python -m examples.workflows feed && docker run --rm foldpath:0116 python -m examples.workflows feed --contrast"
+    },
+    {
+      "id": "publish",
+      "name": "流量中安装新代次",
+      "entry": "POST /v1/policies",
+      "success": "匹配条件时改变新摄取行为且在途请求完成",
+      "failure": "旧条件 409",
+      "module_ids": [
+        "transport",
+        "policy",
+        "capture",
+        "journal"
+      ],
+      "steps": [
+        "核验预期代次",
+        "在线安装并继续摄取"
+      ],
+      "verification": "docker run --rm foldpath:0116 python -m examples.workflows publish && docker run --rm foldpath:0116 python -m examples.workflows publish --contrast"
+    },
+    {
+      "id": "restore",
+      "name": "复原历史采集策略",
+      "entry": "POST /v1/restore",
+      "success": "目标旧策略在新代次重新生效",
+      "failure": "条件不匹配时拒绝且继续依当前策略交付",
+      "module_ids": [
+        "transport",
+        "policy",
+        "capture",
+        "journal"
+      ],
+      "steps": [
+        "读取历史参数",
+        "条件安装为新代次"
+      ],
+      "verification": "docker run --rm foldpath:0116 python -m examples.workflows restore && docker run --rm foldpath:0116 python -m examples.workflows restore --contrast"
+    },
+    {
+      "id": "reattach",
+      "name": "接回同名单层观察目录",
+      "entry": "POST /v1/reattach",
+      "success": "实时捕捉新覆盖并标注旧覆盖结束",
+      "failure": "路径缺失或覆盖号已变拒绝接入",
+      "module_ids": [
+        "transport",
+        "coverage",
+        "policy",
+        "kernel",
+        "capture",
+        "journal"
+      ],
+      "steps": [
+        "核对路径和身份",
+        "登记重接边界"
+      ],
+      "verification": "docker run --rm foldpath:0116 python -m examples.workflows reattach && docker run --rm foldpath:0116 python -m examples.workflows reattach --contrast"
+    },
+    {
+      "id": "handoff",
+      "name": "下载已冻结的保留区间",
+      "entry": "GET /v1/handoff",
+      "success": "接收方离线重读原范围和记录",
+      "failure": "后续淘汰和切换不能改变旧交接件",
+      "module_ids": [
+        "transport",
+        "journal",
+        "handoff"
+      ],
+      "steps": [
+        "捕获切面",
+        "交接件按旧协议校验"
+      ],
+      "verification": "docker run --rm foldpath:0116 python -m examples.workflows handoff && docker run --rm foldpath:0116 python -m examples.workflows handoff --contrast"
+    },
+    {
+      "id": "observe",
+      "name": "在生产时核对采集状态",
+      "entry": "GET /v1/desk",
+      "success": "进程身份稳定，文件描述符外读与 HTTP 观察一致",
+      "failure": "单根失联时核对监听数量降低且其他流继续",
+      "module_ids": [
+        "transport",
+        "coverage",
+        "kernel",
+        "journal",
+        "runtime"
+      ],
+      "steps": [
+        "运行主动写入",
+        "比较进程和覆盖证据"
+      ],
+      "verification": "docker run --rm foldpath:0116 python -m examples.workflows observe && docker run --rm foldpath:0116 python -m examples.workflows observe --contrast"
+    },
+    {
+      "id": "web",
+      "name": "打开工作面并读取状态",
+      "entry": "GET / 与 GET /v1/desk",
+      "success": "工作面连通覆盖、交付和控制",
+      "failure": "未知资源 404",
+      "module_ids": [
+        "transport",
+        "workbench",
+        "runtime",
+        "coverage"
+      ],
+      "steps": [
+        "装载静态资源",
+        "请求当前覆盖和进程状态"
+      ],
+      "verification": "docker run --rm foldpath:0116 python -m examples.workflows web && docker run --rm foldpath:0116 python -m examples.workflows web --contrast"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "监听描述符拥有权",
+      "移动半边时效归并",
+      "隐名策略资格判断",
+      "历史位置有界截留",
+      "条件发布与代际冻结",
+      "历史参数恢复为新代",
+      "监听覆盖代次",
+      "冻结切面交接",
+      "在线长等待",
+      "进程级交叉观察"
+    ]
+  }
+}

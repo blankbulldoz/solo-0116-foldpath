@@ -1,0 +1,2867 @@
+{
+  "task_source_schema_version": 1,
+  "cc_feedback_profile": "cc-feedback-2611",
+  "project_domain": "系统与存储",
+  "project_subdirection": "运行态黑盒剖析与原地热修",
+  "supported_task_types": [
+    "功能开发",
+    "代码重构",
+    "功能优化",
+    "依赖升级与迁移",
+    "质量保障",
+    "项目维护",
+    "技术讨论",
+    "问题排查与诊断",
+    "部署运维",
+    "泛Agent需求"
+  ],
+  "type_coverage": {
+    "功能开发": {
+      "status": "supported",
+      "reason": "已实现监听、发布、消费和离线交接有可新增的校准、预检、推送、物理交接能力。",
+      "source_anchors": [
+        "foldpath/roots.py",
+        "foldpath/engine.py",
+        "foldpath/control.py",
+        "foldpath/counters.py",
+        "foldpath/linux_watch.py"
+      ]
+    },
+    "Bugfix": {
+      "status": "no_verified_defect",
+      "reason": "在真实生产入口正常与对照检查中未核实违反已交付合同的困难级缺陷。",
+      "source_anchors": [
+        "examples/workflows.py",
+        "examples/operation.py"
+      ]
+    },
+    "代码重构": {
+      "status": "supported",
+      "reason": "监听资源和采集循环有各自可观测责任，可重整句柄与状态转移而保留外部覆盖合同。",
+      "source_anchors": [
+        "foldpath/counters.py",
+        "foldpath/linux_watch.py"
+      ]
+    },
+    "功能优化": {
+      "status": "supported",
+      "reason": "现行分页、在线发布、断线重接具有真实行为演进机会。",
+      "source_anchors": [
+        "foldpath/roots.py",
+        "foldpath/engine.py",
+        "foldpath/control.py",
+        "foldpath/counters.py",
+        "foldpath/linux_watch.py"
+      ]
+    },
+    "依赖升级与迁移": {
+      "status": "supported",
+      "reason": "旧交接接收方、JSON Lines 和历史切面提供实际迁移源与双格式校验边界。",
+      "source_anchors": [
+        "foldpath/roots.py",
+        "foldpath/engine.py",
+        "foldpath/control.py",
+        "foldpath/counters.py",
+        "foldpath/linux_watch.py"
+      ]
+    },
+    "质量保障": {
+      "status": "supported",
+      "reason": "内核状态、文件写入、覆盖与消费能够通过公开入口做并发自动验证。",
+      "source_anchors": [
+        "foldpath/roots.py",
+        "foldpath/engine.py",
+        "foldpath/control.py",
+        "foldpath/counters.py",
+        "foldpath/linux_watch.py"
+      ]
+    },
+    "项目维护": {
+      "status": "supported",
+      "reason": "接收方的可重试、可接回和须重核三类处置需要可复测运行文档。",
+      "source_anchors": [
+        "foldpath/roots.py",
+        "foldpath/engine.py",
+        "foldpath/control.py",
+        "foldpath/counters.py",
+        "foldpath/linux_watch.py"
+      ]
+    },
+    "技术讨论": {
+      "status": "supported",
+      "reason": "可以用真实待定窗口与变更发布量比较两种交付语义的影响。",
+      "source_anchors": [
+        "foldpath/pairing.py",
+        "foldpath/revisions.py"
+      ]
+    },
+    "问题排查与诊断": {
+      "status": "supported",
+      "reason": "真实失联时进程存活，HTTP 断点与内核监听数可联合判断影响范围。",
+      "source_anchors": [
+        "foldpath/counters.py",
+        "foldpath/linux_watch.py",
+        "foldpath/ingest.py",
+        "foldpath/pairing.py"
+      ]
+    },
+    "部署运维": {
+      "status": "supported",
+      "reason": "容器权限和 Linux 监听预算可通过真实负载与运行诊断验证交付。",
+      "source_anchors": [
+        "foldpath/counters.py",
+        "foldpath/linux_watch.py",
+        "foldpath/options.py",
+        "foldpath/control.py"
+      ]
+    },
+    "泛Agent需求": {
+      "status": "supported",
+      "reason": "可基于来源明确的离线交接件制作跨班样本并可独立核对覆盖证据。",
+      "source_anchors": [
+        "foldpath/handoff.py",
+        "foldpath/journal.py",
+        "examples/read_handoff.py"
+      ]
+    }
+  },
+  "prompt_contract": {
+    "schema_version": 1,
+    "mode": "integrated",
+    "baseline_tier": "deep-task-ready",
+    "generation_scope": {
+      "mode": "all_supported"
+    },
+    "maximum_project_prompts": 10,
+    "minimum_active_prompts": {},
+    "planned_output_types": [
+      "功能开发",
+      "功能优化",
+      "依赖升级与迁移",
+      "质量保障",
+      "项目维护"
+    ],
+    "minimum_anchors": {
+      "功能开发": 15,
+      "功能优化": 15,
+      "依赖升级与迁移": 15,
+      "质量保障": 15,
+      "项目维护": 15
+    },
+    "capacity_floor": {
+      "modules": 8,
+      "workflows": 10,
+      "mechanisms": 8,
+      "entities": 8,
+      "state_machines": 5,
+      "extension_seams": 12,
+      "tension_points": 10
+    }
+  },
+  "entities": [
+    {
+      "id": "root",
+      "label": "逻辑根",
+      "relations": [
+        "coverage"
+      ],
+      "invariants": [
+        "逻辑根名稳定且启动时唯一"
+      ]
+    },
+    {
+      "id": "coverage",
+      "label": "覆盖号",
+      "relations": [
+        "root",
+        "watch"
+      ],
+      "invariants": [
+        "只有实际接入成功才向前推进"
+      ]
+    },
+    {
+      "id": "watch",
+      "label": "内核监听",
+      "relations": [
+        "root",
+        "observation"
+      ],
+      "invariants": [
+        "同一物理目录不得由两个名字重复监听"
+      ]
+    },
+    {
+      "id": "half",
+      "label": "移动半边",
+      "relations": [
+        "edition",
+        "coverage"
+      ],
+      "invariants": [
+        "保留进入时的策略和有效时限"
+      ]
+    },
+    {
+      "id": "edition",
+      "label": "采集代次",
+      "relations": [
+        "policy",
+        "half"
+      ],
+      "invariants": [
+        "条件发布和复原都只能向前"
+      ]
+    },
+    {
+      "id": "policy",
+      "label": "采集参数",
+      "relations": [
+        "edition",
+        "journal"
+      ],
+      "invariants": [
+        "有效参数成组变更"
+      ]
+    },
+    {
+      "id": "journal",
+      "label": "内存历史",
+      "relations": [
+        "record",
+        "cursor"
+      ],
+      "invariants": [
+        "同一实例位置单调，保留区间连续"
+      ]
+    },
+    {
+      "id": "record",
+      "label": "变更记录",
+      "relations": [
+        "half",
+        "coverage",
+        "journal"
+      ],
+      "invariants": [
+        "发布时确定的身份不会被策略变更重写"
+      ]
+    },
+    {
+      "id": "cursor",
+      "label": "接收位置",
+      "relations": [
+        "journal",
+        "record"
+      ],
+      "invariants": [
+        "只能在同一实例及保留范围内继续"
+      ]
+    },
+    {
+      "id": "handoff",
+      "label": "交接原件",
+      "relations": [
+        "journal",
+        "edition"
+      ],
+      "invariants": [
+        "输出只使用单次冻结区间"
+      ]
+    },
+    {
+      "id": "observation",
+      "label": "进程观测",
+      "relations": [
+        "watch",
+        "root"
+      ],
+      "invariants": [
+        "进程身份与内核监听数量可交叉核对"
+      ]
+    }
+  ],
+  "state_machines": [
+    {
+      "subject": "coverage",
+      "states": [
+        "连接",
+        "失联",
+        "重新连接"
+      ],
+      "transitions": [
+        "连接->失联",
+        "失联->重新连接"
+      ],
+      "invariants": [
+        "重新连接必须推进覆盖号"
+      ]
+    },
+    {
+      "subject": "half",
+      "states": [
+        "待定",
+        "配成对",
+        "独立结清",
+        "丢弃"
+      ],
+      "transitions": [
+        "待定->配成对",
+        "待定->独立结清",
+        "待定->丢弃"
+      ],
+      "invariants": [
+        "内核溢出丢弃不可证明关联的半边"
+      ]
+    },
+    {
+      "subject": "edition",
+      "states": [
+        "现行",
+        "历史",
+        "淘汰"
+      ],
+      "transitions": [
+        "现行->历史",
+        "历史->淘汰"
+      ],
+      "invariants": [
+        "复原产生新代而不回写历史"
+      ]
+    },
+    {
+      "subject": "cursor",
+      "states": [
+        "可读",
+        "等候",
+        "过期",
+        "超前",
+        "外实例"
+      ],
+      "transitions": [
+        "可读->等候",
+        "等候->可读",
+        "可读->过期",
+        "等候->过期"
+      ],
+      "invariants": [
+        "返回前核对位置边界"
+      ]
+    },
+    {
+      "subject": "record",
+      "states": [
+        "可读",
+        "淘汰"
+      ],
+      "transitions": [
+        "可读->淘汰"
+      ],
+      "invariants": [
+        "头部单调不由缩容回拨"
+      ]
+    },
+    {
+      "subject": "handoff",
+      "states": [
+        "冻结",
+        "交付"
+      ],
+      "transitions": [
+        "冻结->交付"
+      ],
+      "invariants": [
+        "固定切面内每个位置恰好对应一条记录"
+      ]
+    }
+  ],
+  "capability_families": [
+    {
+      "family": "监听描述符拥有权",
+      "occupied_by": [
+        "watch-counter"
+      ],
+      "available": true
+    },
+    {
+      "family": "移动半边时效归并",
+      "occupied_by": [
+        "endpoint-pair"
+      ],
+      "available": true
+    },
+    {
+      "family": "隐名策略资格判断",
+      "occupied_by": [
+        "name-visibility"
+      ],
+      "available": true
+    },
+    {
+      "family": "历史位置有界截留",
+      "occupied_by": [
+        "history-pressure"
+      ],
+      "available": true
+    },
+    {
+      "family": "条件发布与代际冻结",
+      "occupied_by": [
+        "edition-set"
+      ],
+      "available": true
+    },
+    {
+      "family": "历史参数恢复为新代",
+      "occupied_by": [
+        "history-revert"
+      ],
+      "available": true
+    },
+    {
+      "family": "监听覆盖代次",
+      "occupied_by": [
+        "coverage-control"
+      ],
+      "available": true
+    },
+    {
+      "family": "冻结切面交接",
+      "occupied_by": [
+        "frozen-range"
+      ],
+      "available": true
+    },
+    {
+      "family": "在线长等待",
+      "occupied_by": [
+        "wait-read"
+      ],
+      "available": true
+    },
+    {
+      "family": "进程级交叉观察",
+      "occupied_by": [
+        "coverage-view"
+      ],
+      "available": true
+    }
+  ],
+  "extension_seams": [
+    {
+      "id": "coverage-view",
+      "anchor": "roots.py Root.present",
+      "entry": "GET /v1/desk",
+      "distinct_outcome": "区分首次接入、失联或重新接入以及实际目录身份",
+      "mechanism": "resource_lifecycle"
+    },
+    {
+      "id": "coverage-control",
+      "anchor": "roots.py Roots.reopen",
+      "entry": "POST /v1/reattach",
+      "distinct_outcome": "同路径接回时允许缺失与同名替换产生不同结果",
+      "mechanism": "state_machine"
+    },
+    {
+      "id": "watch-counter",
+      "anchor": "counters.py process",
+      "entry": "GET /v1/desk",
+      "distinct_outcome": "从监听状态映射到独立进程证据",
+      "mechanism": "resource_lifecycle"
+    },
+    {
+      "id": "cut-head",
+      "anchor": "journal.py Journal.bounds",
+      "entry": "GET /v1/feed",
+      "distinct_outcome": "给出实测覆盖序号可见区间",
+      "mechanism": "snapshot_consistency"
+    },
+    {
+      "id": "wait-read",
+      "anchor": "cursor.py fetch",
+      "entry": "GET /v1/feed?wait=1",
+      "distinct_outcome": "空输入允许等待，过期有明确失败",
+      "mechanism": "concurrency"
+    },
+    {
+      "id": "history-pressure",
+      "anchor": "journal.py Journal.trim",
+      "entry": "POST /v1/policies",
+      "distinct_outcome": "保留缩容立即改变还能读取哪些位置",
+      "mechanism": "capacity"
+    },
+    {
+      "id": "pending-settle",
+      "anchor": "pairing.py Pairing.expire",
+      "entry": "GET /v1/feed",
+      "distinct_outcome": "单边在等待条件耗尽后独立输出",
+      "mechanism": "time_semantics"
+    },
+    {
+      "id": "endpoint-pair",
+      "anchor": "pairing.py Pairing.accept",
+      "entry": "GET /v1/feed",
+      "distinct_outcome": "一次受覆盖移动拥有两个端点",
+      "mechanism": "lineage"
+    },
+    {
+      "id": "name-visibility",
+      "anchor": "visibility.py visible",
+      "entry": "GET /v1/feed",
+      "distinct_outcome": "混合可见性保留两端",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "edition-set",
+      "anchor": "revisions.py Revisions.set",
+      "entry": "POST /v1/policies",
+      "distinct_outcome": "合法策略由明确新代次承接",
+      "mechanism": "versioning_audit"
+    },
+    {
+      "id": "history-revert",
+      "anchor": "control.py restore",
+      "entry": "POST /v1/restore",
+      "distinct_outcome": "可恢复历史参数并保存复原来源",
+      "mechanism": "recovery_rollback"
+    },
+    {
+      "id": "frozen-range",
+      "anchor": "handoff.py capture",
+      "entry": "GET /v1/handoff",
+      "distinct_outcome": "切面保留当前首尾与策略代",
+      "mechanism": "export_freeze"
+    },
+    {
+      "id": "wire-handoff",
+      "anchor": "handoff.py encode",
+      "entry": "GET /v1/handoff",
+      "distinct_outcome": "接收端按连续位置核验离线协议",
+      "mechanism": "lineage"
+    },
+    {
+      "id": "watch-loss",
+      "anchor": "handle_root_loss",
+      "entry": "GET /v1/feed",
+      "distinct_outcome": "根失联与内核采集断点独立交付",
+      "mechanism": "error_propagation"
+    },
+    {
+      "id": "status-workspace",
+      "anchor": "web/cover.js renderCover",
+      "entry": "GET /",
+      "distinct_outcome": "状态行动和下游动作对应同一覆盖号",
+      "mechanism": "state_machine"
+    }
+  ],
+  "tension_points": [
+    {
+      "workflow_id": "move",
+      "description": "两个监听根之间的移动只有一条记录并有两端，同时须区分边界",
+      "observable_failure": "移动到未监听目录按单边结清"
+    },
+    {
+      "workflow_id": "half",
+      "description": "仅收到一侧时，保留旧代并在约定窗内收尾，同时须区分边界",
+      "observable_failure": "在线缩短窗口不可改变已经入槽的截止时间"
+    },
+    {
+      "workflow_id": "hidden",
+      "description": "仅完全隐藏的事件受抑制，同时须区分边界",
+      "observable_failure": "半隐藏移动不得丢掉可见端或对端"
+    },
+    {
+      "workflow_id": "feed",
+      "description": "有序分页推进并可长等新记录，同时须区分边界",
+      "observable_failure": "位置过期 410、超前或外实例 409"
+    },
+    {
+      "workflow_id": "publish",
+      "description": "匹配条件时改变新摄取行为且在途请求完成，同时须区分边界",
+      "observable_failure": "旧条件 409"
+    },
+    {
+      "workflow_id": "restore",
+      "description": "目标旧策略在新代次重新生效，同时须区分边界",
+      "observable_failure": "条件不匹配时拒绝且继续依当前策略交付"
+    },
+    {
+      "workflow_id": "reattach",
+      "description": "实时捕捉新覆盖并标注旧覆盖结束，同时须区分边界",
+      "observable_failure": "路径缺失或覆盖号已变拒绝接入"
+    },
+    {
+      "workflow_id": "handoff",
+      "description": "接收方离线重读原范围和记录，同时须区分边界",
+      "observable_failure": "后续淘汰和切换不能改变旧交接件"
+    },
+    {
+      "workflow_id": "observe",
+      "description": "进程身份稳定，文件描述符外读与 HTTP 观察一致，同时须区分边界",
+      "observable_failure": "单根失联时核对监听数量降低且其他流继续"
+    },
+    {
+      "workflow_id": "web",
+      "description": "工作面连通覆盖、交付和控制，同时须区分边界",
+      "observable_failure": "未知资源 404"
+    }
+  ],
+  "prompt_anchors": [
+    {
+      "id": "new-01",
+      "task_type": "功能开发",
+      "capability_family": "coverage-view",
+      "subject": "目录物理身份",
+      "state": "同路径重新出现",
+      "invariant": "同名路径不能继承原监听资格",
+      "observable": "两次接入的设备和 inode 可对照",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "reattach"
+      ],
+      "source_anchors": [
+        "foldpath/roots.py",
+        "foldpath/engine.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/roots.py",
+          "foldpath/engine.py"
+        ],
+        "functions": [
+          "present",
+          "summary"
+        ]
+      },
+      "extension_seam_id": "coverage-view"
+    },
+    {
+      "id": "new-02",
+      "task_type": "功能开发",
+      "capability_family": "coverage-control",
+      "subject": "目录重接条件",
+      "state": "路径尚不存在",
+      "invariant": "重接失败不能分配覆盖号",
+      "observable": "错误保留旧覆盖号且返回具体系统结果",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "reattach"
+      ],
+      "source_anchors": [
+        "foldpath/roots.py",
+        "foldpath/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/roots.py",
+          "foldpath/control.py"
+        ],
+        "functions": [
+          "reopen",
+          "reattach"
+        ]
+      },
+      "extension_seam_id": "coverage-control"
+    },
+    {
+      "id": "new-03",
+      "task_type": "功能开发",
+      "capability_family": "watch-counter",
+      "subject": "监听描述符",
+      "state": "流量中目录失联",
+      "invariant": "内核监听数可独立复核",
+      "observable": "状态读取与外部 fdinfo 数量相符",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "observe"
+      ],
+      "source_anchors": [
+        "foldpath/counters.py",
+        "foldpath/linux_watch.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/counters.py",
+          "foldpath/linux_watch.py"
+        ],
+        "functions": [
+          "process",
+          "remove"
+        ]
+      },
+      "extension_seam_id": "watch-counter"
+    },
+    {
+      "id": "new-04",
+      "task_type": "功能开发",
+      "capability_family": "cut-head",
+      "subject": "继续游标",
+      "state": "位置刚过保留线",
+      "invariant": "下一位置必须在实际保留区内",
+      "observable": "过期响应给出首尾而不返假空页",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "feed"
+      ],
+      "source_anchors": [
+        "foldpath/journal.py",
+        "foldpath/cursor.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/journal.py",
+          "foldpath/cursor.py"
+        ],
+        "functions": [
+          "check_position",
+          "fetch"
+        ]
+      },
+      "extension_seam_id": "cut-head"
+    },
+    {
+      "id": "new-05",
+      "task_type": "功能开发",
+      "capability_family": "wait-read",
+      "subject": "在途等候",
+      "state": "安静窗口后写入",
+      "invariant": "等待返回须再确认位置",
+      "observable": "在途请求返回所属实例的可读记录",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "feed"
+      ],
+      "source_anchors": [
+        "foldpath/cursor.py",
+        "foldpath/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/cursor.py",
+          "foldpath/journal.py"
+        ],
+        "functions": [
+          "fetch",
+          "add"
+        ]
+      },
+      "extension_seam_id": "wait-read"
+    },
+    {
+      "id": "new-06",
+      "task_type": "功能开发",
+      "capability_family": "history-pressure",
+      "subject": "运行保留额度",
+      "state": "配置缩容",
+      "invariant": "缩容可释放旧位置但不回拨头",
+      "observable": "保留起点立即改变",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "feed"
+      ],
+      "source_anchors": [
+        "foldpath/journal.py",
+        "foldpath/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/journal.py",
+          "foldpath/control.py"
+        ],
+        "functions": [
+          "resize",
+          "publish"
+        ]
+      },
+      "extension_seam_id": "history-pressure"
+    },
+    {
+      "id": "new-07",
+      "task_type": "功能开发",
+      "capability_family": "pending-settle",
+      "subject": "单边期限",
+      "state": "表中存在旧代半边",
+      "invariant": "既有截止时间不被后来的策略修改",
+      "observable": "同时在途的早输入可能后交付",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "half"
+      ],
+      "source_anchors": [
+        "foldpath/pairing.py",
+        "foldpath/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/pairing.py",
+          "foldpath/revisions.py"
+        ],
+        "functions": [
+          "expire",
+          "set"
+        ]
+      },
+      "extension_seam_id": "pending-settle"
+    },
+    {
+      "id": "new-08",
+      "task_type": "功能开发",
+      "capability_family": "endpoint-pair",
+      "subject": "跨根移动关系",
+      "state": "两端均可观察",
+      "invariant": "同一次移动的两端位置需同时保留",
+      "observable": "一条 move 记录含各自覆盖号",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "move"
+      ],
+      "source_anchors": [
+        "foldpath/pairing.py",
+        "foldpath/ingest.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/pairing.py",
+          "foldpath/ingest.py"
+        ],
+        "functions": [
+          "accept",
+          "ingest"
+        ]
+      },
+      "extension_seam_id": "endpoint-pair"
+    },
+    {
+      "id": "new-09",
+      "task_type": "功能开发",
+      "capability_family": "name-visibility",
+      "subject": "文件名可见资格",
+      "state": "一隐一显",
+      "invariant": "只抑制所有端均隐藏的事件",
+      "observable": "公开移动仍保留完整两端",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "hidden"
+      ],
+      "source_anchors": [
+        "foldpath/visibility.py",
+        "foldpath/pairing.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/visibility.py",
+          "foldpath/pairing.py"
+        ],
+        "functions": [
+          "visible",
+          "emit"
+        ]
+      },
+      "extension_seam_id": "name-visibility"
+    },
+    {
+      "id": "new-10",
+      "task_type": "功能开发",
+      "capability_family": "edition-set",
+      "subject": "策略代次",
+      "state": "操作者并发",
+      "invariant": "旧条件不上位",
+      "observable": "拒绝时携带当前代次",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "foldpath/revisions.py",
+        "foldpath/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/revisions.py",
+          "foldpath/control.py"
+        ],
+        "functions": [
+          "check",
+          "publish"
+        ]
+      },
+      "extension_seam_id": "edition-set"
+    },
+    {
+      "id": "new-11",
+      "task_type": "功能开发",
+      "capability_family": "history-revert",
+      "subject": "历史策略复原",
+      "state": "返回先前策略",
+      "invariant": "复原以新代次对新摄取生效",
+      "observable": "回执标明原策略代次",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "restore"
+      ],
+      "source_anchors": [
+        "foldpath/control.py",
+        "foldpath/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/control.py",
+          "foldpath/revisions.py"
+        ],
+        "functions": [
+          "restore",
+          "previous"
+        ]
+      },
+      "extension_seam_id": "history-revert"
+    },
+    {
+      "id": "new-12",
+      "task_type": "功能开发",
+      "capability_family": "frozen-range",
+      "subject": "交接切面",
+      "state": "导出后历史淘汰",
+      "invariant": "捕获区间不可被当前首尾重写",
+      "observable": "旧件能复读整段而新首尾已经不同",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "handoff"
+      ],
+      "source_anchors": [
+        "foldpath/handoff.py",
+        "foldpath/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/handoff.py",
+          "foldpath/journal.py"
+        ],
+        "functions": [
+          "capture",
+          "bounds"
+        ]
+      },
+      "extension_seam_id": "frozen-range"
+    },
+    {
+      "id": "new-13",
+      "task_type": "功能开发",
+      "capability_family": "wire-handoff",
+      "subject": "交接行格式",
+      "state": "文件传送中断",
+      "invariant": "旧接收方需逐行复核终点和连续性",
+      "observable": "截断被拒绝，完整文件读出首尾",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "handoff"
+      ],
+      "source_anchors": [
+        "foldpath/handoff.py",
+        "examples/read_handoff.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/handoff.py",
+          "examples/read_handoff.py"
+        ],
+        "functions": [
+          "encode",
+          "read"
+        ]
+      },
+      "extension_seam_id": "wire-handoff"
+    },
+    {
+      "id": "new-14",
+      "task_type": "功能开发",
+      "capability_family": "watch-loss",
+      "subject": "根覆盖断点",
+      "state": "目录被移走有待定半边",
+      "invariant": "受影响待定记录先于覆盖结束结清",
+      "observable": "旧覆盖的结清和新接入顺序可见",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "reattach"
+      ],
+      "source_anchors": [
+        "foldpath/ingest.py",
+        "foldpath/pairing.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/ingest.py",
+          "foldpath/pairing.py"
+        ],
+        "functions": [
+          "ingest",
+          "settle_root"
+        ]
+      },
+      "extension_seam_id": "watch-loss"
+    },
+    {
+      "id": "new-15",
+      "task_type": "功能开发",
+      "capability_family": "status-workspace",
+      "subject": "值守重接动作",
+      "state": "浏览器持旧覆盖",
+      "invariant": "控制动作必须绑定操作者看到的代次",
+      "observable": "同名目录后的重复点击明确拒绝",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "web"
+      ],
+      "source_anchors": [
+        "web/cover.js",
+        "foldpath/roots.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "web/cover.js",
+          "foldpath/roots.py"
+        ],
+        "functions": [
+          "renderCover",
+          "reopen"
+        ]
+      },
+      "extension_seam_id": "status-workspace"
+    },
+    {
+      "id": "refactor-03",
+      "task_type": "代码重构",
+      "capability_family": "watch-counter",
+      "subject": "监听描述符",
+      "state": "流量中目录失联",
+      "invariant": "内核监听数可独立复核",
+      "observable": "状态读取与外部 fdinfo 数量相符",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "observe"
+      ],
+      "source_anchors": [
+        "foldpath/counters.py",
+        "foldpath/linux_watch.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/counters.py",
+          "foldpath/linux_watch.py"
+        ],
+        "functions": [
+          "process",
+          "remove"
+        ]
+      }
+    },
+    {
+      "id": "iterate-01",
+      "task_type": "功能优化",
+      "capability_family": "coverage-view",
+      "subject": "目录物理身份",
+      "state": "同路径重新出现",
+      "invariant": "同名路径不能继承原监听资格",
+      "observable": "两次接入的设备和 inode 可对照",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "reattach"
+      ],
+      "source_anchors": [
+        "foldpath/roots.py",
+        "foldpath/engine.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/roots.py",
+          "foldpath/engine.py"
+        ],
+        "functions": [
+          "present",
+          "summary"
+        ]
+      }
+    },
+    {
+      "id": "iterate-02",
+      "task_type": "功能优化",
+      "capability_family": "coverage-control",
+      "subject": "目录重接条件",
+      "state": "路径尚不存在",
+      "invariant": "重接失败不能分配覆盖号",
+      "observable": "错误保留旧覆盖号且返回具体系统结果",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "reattach"
+      ],
+      "source_anchors": [
+        "foldpath/roots.py",
+        "foldpath/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/roots.py",
+          "foldpath/control.py"
+        ],
+        "functions": [
+          "reopen",
+          "reattach"
+        ]
+      }
+    },
+    {
+      "id": "iterate-03",
+      "task_type": "功能优化",
+      "capability_family": "watch-counter",
+      "subject": "监听描述符",
+      "state": "流量中目录失联",
+      "invariant": "内核监听数可独立复核",
+      "observable": "状态读取与外部 fdinfo 数量相符",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "observe"
+      ],
+      "source_anchors": [
+        "foldpath/counters.py",
+        "foldpath/linux_watch.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/counters.py",
+          "foldpath/linux_watch.py"
+        ],
+        "functions": [
+          "process",
+          "remove"
+        ]
+      }
+    },
+    {
+      "id": "iterate-04",
+      "task_type": "功能优化",
+      "capability_family": "cut-head",
+      "subject": "继续游标",
+      "state": "位置刚过保留线",
+      "invariant": "下一位置必须在实际保留区内",
+      "observable": "过期响应给出首尾而不返假空页",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "feed"
+      ],
+      "source_anchors": [
+        "foldpath/journal.py",
+        "foldpath/cursor.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/journal.py",
+          "foldpath/cursor.py"
+        ],
+        "functions": [
+          "check_position",
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "iterate-05",
+      "task_type": "功能优化",
+      "capability_family": "wait-read",
+      "subject": "在途等候",
+      "state": "安静窗口后写入",
+      "invariant": "等待返回须再确认位置",
+      "observable": "在途请求返回所属实例的可读记录",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "feed"
+      ],
+      "source_anchors": [
+        "foldpath/cursor.py",
+        "foldpath/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/cursor.py",
+          "foldpath/journal.py"
+        ],
+        "functions": [
+          "fetch",
+          "add"
+        ]
+      }
+    },
+    {
+      "id": "iterate-06",
+      "task_type": "功能优化",
+      "capability_family": "history-pressure",
+      "subject": "运行保留额度",
+      "state": "配置缩容",
+      "invariant": "缩容可释放旧位置但不回拨头",
+      "observable": "保留起点立即改变",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "feed"
+      ],
+      "source_anchors": [
+        "foldpath/journal.py",
+        "foldpath/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/journal.py",
+          "foldpath/control.py"
+        ],
+        "functions": [
+          "resize",
+          "publish"
+        ]
+      }
+    },
+    {
+      "id": "iterate-07",
+      "task_type": "功能优化",
+      "capability_family": "pending-settle",
+      "subject": "单边期限",
+      "state": "表中存在旧代半边",
+      "invariant": "既有截止时间不被后来的策略修改",
+      "observable": "同时在途的早输入可能后交付",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "half"
+      ],
+      "source_anchors": [
+        "foldpath/pairing.py",
+        "foldpath/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/pairing.py",
+          "foldpath/revisions.py"
+        ],
+        "functions": [
+          "expire",
+          "set"
+        ]
+      }
+    },
+    {
+      "id": "iterate-08",
+      "task_type": "功能优化",
+      "capability_family": "endpoint-pair",
+      "subject": "跨根移动关系",
+      "state": "两端均可观察",
+      "invariant": "同一次移动的两端位置需同时保留",
+      "observable": "一条 move 记录含各自覆盖号",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "move"
+      ],
+      "source_anchors": [
+        "foldpath/pairing.py",
+        "foldpath/ingest.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/pairing.py",
+          "foldpath/ingest.py"
+        ],
+        "functions": [
+          "accept",
+          "ingest"
+        ]
+      }
+    },
+    {
+      "id": "iterate-09",
+      "task_type": "功能优化",
+      "capability_family": "name-visibility",
+      "subject": "文件名可见资格",
+      "state": "一隐一显",
+      "invariant": "只抑制所有端均隐藏的事件",
+      "observable": "公开移动仍保留完整两端",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "hidden"
+      ],
+      "source_anchors": [
+        "foldpath/visibility.py",
+        "foldpath/pairing.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/visibility.py",
+          "foldpath/pairing.py"
+        ],
+        "functions": [
+          "visible",
+          "emit"
+        ]
+      }
+    },
+    {
+      "id": "iterate-10",
+      "task_type": "功能优化",
+      "capability_family": "edition-set",
+      "subject": "策略代次",
+      "state": "操作者并发",
+      "invariant": "旧条件不上位",
+      "observable": "拒绝时携带当前代次",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "foldpath/revisions.py",
+        "foldpath/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/revisions.py",
+          "foldpath/control.py"
+        ],
+        "functions": [
+          "check",
+          "publish"
+        ]
+      }
+    },
+    {
+      "id": "iterate-11",
+      "task_type": "功能优化",
+      "capability_family": "history-revert",
+      "subject": "历史策略复原",
+      "state": "返回先前策略",
+      "invariant": "复原以新代次对新摄取生效",
+      "observable": "回执标明原策略代次",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "restore"
+      ],
+      "source_anchors": [
+        "foldpath/control.py",
+        "foldpath/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/control.py",
+          "foldpath/revisions.py"
+        ],
+        "functions": [
+          "restore",
+          "previous"
+        ]
+      }
+    },
+    {
+      "id": "iterate-12",
+      "task_type": "功能优化",
+      "capability_family": "frozen-range",
+      "subject": "交接切面",
+      "state": "导出后历史淘汰",
+      "invariant": "捕获区间不可被当前首尾重写",
+      "observable": "旧件能复读整段而新首尾已经不同",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "handoff"
+      ],
+      "source_anchors": [
+        "foldpath/handoff.py",
+        "foldpath/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/handoff.py",
+          "foldpath/journal.py"
+        ],
+        "functions": [
+          "capture",
+          "bounds"
+        ]
+      }
+    },
+    {
+      "id": "iterate-13",
+      "task_type": "功能优化",
+      "capability_family": "wire-handoff",
+      "subject": "交接行格式",
+      "state": "文件传送中断",
+      "invariant": "旧接收方需逐行复核终点和连续性",
+      "observable": "截断被拒绝，完整文件读出首尾",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "handoff"
+      ],
+      "source_anchors": [
+        "foldpath/handoff.py",
+        "examples/read_handoff.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/handoff.py",
+          "examples/read_handoff.py"
+        ],
+        "functions": [
+          "encode",
+          "read"
+        ]
+      }
+    },
+    {
+      "id": "iterate-14",
+      "task_type": "功能优化",
+      "capability_family": "watch-loss",
+      "subject": "根覆盖断点",
+      "state": "目录被移走有待定半边",
+      "invariant": "受影响待定记录先于覆盖结束结清",
+      "observable": "旧覆盖的结清和新接入顺序可见",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "reattach"
+      ],
+      "source_anchors": [
+        "foldpath/ingest.py",
+        "foldpath/pairing.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/ingest.py",
+          "foldpath/pairing.py"
+        ],
+        "functions": [
+          "ingest",
+          "settle_root"
+        ]
+      }
+    },
+    {
+      "id": "iterate-15",
+      "task_type": "功能优化",
+      "capability_family": "status-workspace",
+      "subject": "值守重接动作",
+      "state": "浏览器持旧覆盖",
+      "invariant": "控制动作必须绑定操作者看到的代次",
+      "observable": "同名目录后的重复点击明确拒绝",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "web"
+      ],
+      "source_anchors": [
+        "web/cover.js",
+        "foldpath/roots.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "web/cover.js",
+          "foldpath/roots.py"
+        ],
+        "functions": [
+          "renderCover",
+          "reopen"
+        ]
+      }
+    },
+    {
+      "id": "migrate-01",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "coverage-view",
+      "subject": "目录物理身份",
+      "state": "同路径重新出现",
+      "invariant": "同名路径不能继承原监听资格",
+      "observable": "两次接入的设备和 inode 可对照",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "reattach"
+      ],
+      "source_anchors": [
+        "foldpath/roots.py",
+        "foldpath/engine.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/roots.py",
+          "foldpath/engine.py"
+        ],
+        "functions": [
+          "present",
+          "summary"
+        ]
+      }
+    },
+    {
+      "id": "migrate-02",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "coverage-control",
+      "subject": "目录重接条件",
+      "state": "路径尚不存在",
+      "invariant": "重接失败不能分配覆盖号",
+      "observable": "错误保留旧覆盖号且返回具体系统结果",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "reattach"
+      ],
+      "source_anchors": [
+        "foldpath/roots.py",
+        "foldpath/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/roots.py",
+          "foldpath/control.py"
+        ],
+        "functions": [
+          "reopen",
+          "reattach"
+        ]
+      }
+    },
+    {
+      "id": "migrate-03",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "watch-counter",
+      "subject": "监听描述符",
+      "state": "流量中目录失联",
+      "invariant": "内核监听数可独立复核",
+      "observable": "状态读取与外部 fdinfo 数量相符",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "observe"
+      ],
+      "source_anchors": [
+        "foldpath/counters.py",
+        "foldpath/linux_watch.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/counters.py",
+          "foldpath/linux_watch.py"
+        ],
+        "functions": [
+          "process",
+          "remove"
+        ]
+      }
+    },
+    {
+      "id": "migrate-04",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "cut-head",
+      "subject": "继续游标",
+      "state": "位置刚过保留线",
+      "invariant": "下一位置必须在实际保留区内",
+      "observable": "过期响应给出首尾而不返假空页",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "feed"
+      ],
+      "source_anchors": [
+        "foldpath/journal.py",
+        "foldpath/cursor.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/journal.py",
+          "foldpath/cursor.py"
+        ],
+        "functions": [
+          "check_position",
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "migrate-05",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "wait-read",
+      "subject": "在途等候",
+      "state": "安静窗口后写入",
+      "invariant": "等待返回须再确认位置",
+      "observable": "在途请求返回所属实例的可读记录",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "feed"
+      ],
+      "source_anchors": [
+        "foldpath/cursor.py",
+        "foldpath/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/cursor.py",
+          "foldpath/journal.py"
+        ],
+        "functions": [
+          "fetch",
+          "add"
+        ]
+      }
+    },
+    {
+      "id": "migrate-06",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "history-pressure",
+      "subject": "运行保留额度",
+      "state": "配置缩容",
+      "invariant": "缩容可释放旧位置但不回拨头",
+      "observable": "保留起点立即改变",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "feed"
+      ],
+      "source_anchors": [
+        "foldpath/journal.py",
+        "foldpath/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/journal.py",
+          "foldpath/control.py"
+        ],
+        "functions": [
+          "resize",
+          "publish"
+        ]
+      }
+    },
+    {
+      "id": "migrate-07",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "pending-settle",
+      "subject": "单边期限",
+      "state": "表中存在旧代半边",
+      "invariant": "既有截止时间不被后来的策略修改",
+      "observable": "同时在途的早输入可能后交付",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "half"
+      ],
+      "source_anchors": [
+        "foldpath/pairing.py",
+        "foldpath/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/pairing.py",
+          "foldpath/revisions.py"
+        ],
+        "functions": [
+          "expire",
+          "set"
+        ]
+      }
+    },
+    {
+      "id": "migrate-08",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "endpoint-pair",
+      "subject": "跨根移动关系",
+      "state": "两端均可观察",
+      "invariant": "同一次移动的两端位置需同时保留",
+      "observable": "一条 move 记录含各自覆盖号",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "move"
+      ],
+      "source_anchors": [
+        "foldpath/pairing.py",
+        "foldpath/ingest.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/pairing.py",
+          "foldpath/ingest.py"
+        ],
+        "functions": [
+          "accept",
+          "ingest"
+        ]
+      }
+    },
+    {
+      "id": "migrate-09",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "name-visibility",
+      "subject": "文件名可见资格",
+      "state": "一隐一显",
+      "invariant": "只抑制所有端均隐藏的事件",
+      "observable": "公开移动仍保留完整两端",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "hidden"
+      ],
+      "source_anchors": [
+        "foldpath/visibility.py",
+        "foldpath/pairing.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/visibility.py",
+          "foldpath/pairing.py"
+        ],
+        "functions": [
+          "visible",
+          "emit"
+        ]
+      }
+    },
+    {
+      "id": "migrate-10",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "edition-set",
+      "subject": "策略代次",
+      "state": "操作者并发",
+      "invariant": "旧条件不上位",
+      "observable": "拒绝时携带当前代次",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "foldpath/revisions.py",
+        "foldpath/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/revisions.py",
+          "foldpath/control.py"
+        ],
+        "functions": [
+          "check",
+          "publish"
+        ]
+      }
+    },
+    {
+      "id": "migrate-11",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "history-revert",
+      "subject": "历史策略复原",
+      "state": "返回先前策略",
+      "invariant": "复原以新代次对新摄取生效",
+      "observable": "回执标明原策略代次",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "restore"
+      ],
+      "source_anchors": [
+        "foldpath/control.py",
+        "foldpath/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/control.py",
+          "foldpath/revisions.py"
+        ],
+        "functions": [
+          "restore",
+          "previous"
+        ]
+      }
+    },
+    {
+      "id": "migrate-12",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "frozen-range",
+      "subject": "交接切面",
+      "state": "导出后历史淘汰",
+      "invariant": "捕获区间不可被当前首尾重写",
+      "observable": "旧件能复读整段而新首尾已经不同",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "handoff"
+      ],
+      "source_anchors": [
+        "foldpath/handoff.py",
+        "foldpath/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/handoff.py",
+          "foldpath/journal.py"
+        ],
+        "functions": [
+          "capture",
+          "bounds"
+        ]
+      }
+    },
+    {
+      "id": "migrate-13",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "wire-handoff",
+      "subject": "交接行格式",
+      "state": "文件传送中断",
+      "invariant": "旧接收方需逐行复核终点和连续性",
+      "observable": "截断被拒绝，完整文件读出首尾",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "handoff"
+      ],
+      "source_anchors": [
+        "foldpath/handoff.py",
+        "examples/read_handoff.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/handoff.py",
+          "examples/read_handoff.py"
+        ],
+        "functions": [
+          "encode",
+          "read"
+        ]
+      }
+    },
+    {
+      "id": "migrate-16",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "cut-head",
+      "subject": "服务实例令牌",
+      "state": "外实例重连",
+      "invariant": "同序号不等于同一实例的窗口",
+      "observable": "返回 409 和当前服务实例",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "feed"
+      ],
+      "source_anchors": [
+        "foldpath/journal.py",
+        "foldpath/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/journal.py",
+          "foldpath/journal.py"
+        ],
+        "functions": [
+          "check_position",
+          "bounds"
+        ]
+      }
+    },
+    {
+      "id": "migrate-18",
+      "task_type": "依赖升级与迁移",
+      "capability_family": "edition-set",
+      "subject": "配置参数语义",
+      "state": "非法等待窗和资源额度",
+      "invariant": "错误请求不推进策略版本",
+      "observable": "非布尔静默或越界数值被拒绝",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "foldpath/options.py",
+        "foldpath/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/options.py",
+          "foldpath/control.py"
+        ],
+        "functions": [
+          "parse",
+          "publish"
+        ]
+      }
+    },
+    {
+      "id": "verify-01",
+      "task_type": "质量保障",
+      "capability_family": "coverage-view",
+      "subject": "目录物理身份",
+      "state": "同路径重新出现",
+      "invariant": "同名路径不能继承原监听资格",
+      "observable": "两次接入的设备和 inode 可对照",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "reattach"
+      ],
+      "source_anchors": [
+        "foldpath/roots.py",
+        "foldpath/engine.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/roots.py",
+          "foldpath/engine.py"
+        ],
+        "functions": [
+          "present",
+          "summary"
+        ]
+      }
+    },
+    {
+      "id": "verify-02",
+      "task_type": "质量保障",
+      "capability_family": "coverage-control",
+      "subject": "目录重接条件",
+      "state": "路径尚不存在",
+      "invariant": "重接失败不能分配覆盖号",
+      "observable": "错误保留旧覆盖号且返回具体系统结果",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "reattach"
+      ],
+      "source_anchors": [
+        "foldpath/roots.py",
+        "foldpath/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/roots.py",
+          "foldpath/control.py"
+        ],
+        "functions": [
+          "reopen",
+          "reattach"
+        ]
+      }
+    },
+    {
+      "id": "verify-03",
+      "task_type": "质量保障",
+      "capability_family": "watch-counter",
+      "subject": "监听描述符",
+      "state": "流量中目录失联",
+      "invariant": "内核监听数可独立复核",
+      "observable": "状态读取与外部 fdinfo 数量相符",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "observe"
+      ],
+      "source_anchors": [
+        "foldpath/counters.py",
+        "foldpath/linux_watch.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/counters.py",
+          "foldpath/linux_watch.py"
+        ],
+        "functions": [
+          "process",
+          "remove"
+        ]
+      }
+    },
+    {
+      "id": "verify-04",
+      "task_type": "质量保障",
+      "capability_family": "cut-head",
+      "subject": "继续游标",
+      "state": "位置刚过保留线",
+      "invariant": "下一位置必须在实际保留区内",
+      "observable": "过期响应给出首尾而不返假空页",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "feed"
+      ],
+      "source_anchors": [
+        "foldpath/journal.py",
+        "foldpath/cursor.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/journal.py",
+          "foldpath/cursor.py"
+        ],
+        "functions": [
+          "check_position",
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "verify-05",
+      "task_type": "质量保障",
+      "capability_family": "wait-read",
+      "subject": "在途等候",
+      "state": "安静窗口后写入",
+      "invariant": "等待返回须再确认位置",
+      "observable": "在途请求返回所属实例的可读记录",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "feed"
+      ],
+      "source_anchors": [
+        "foldpath/cursor.py",
+        "foldpath/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/cursor.py",
+          "foldpath/journal.py"
+        ],
+        "functions": [
+          "fetch",
+          "add"
+        ]
+      }
+    },
+    {
+      "id": "verify-06",
+      "task_type": "质量保障",
+      "capability_family": "history-pressure",
+      "subject": "运行保留额度",
+      "state": "配置缩容",
+      "invariant": "缩容可释放旧位置但不回拨头",
+      "observable": "保留起点立即改变",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "feed"
+      ],
+      "source_anchors": [
+        "foldpath/journal.py",
+        "foldpath/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/journal.py",
+          "foldpath/control.py"
+        ],
+        "functions": [
+          "resize",
+          "publish"
+        ]
+      }
+    },
+    {
+      "id": "verify-07",
+      "task_type": "质量保障",
+      "capability_family": "pending-settle",
+      "subject": "单边期限",
+      "state": "表中存在旧代半边",
+      "invariant": "既有截止时间不被后来的策略修改",
+      "observable": "同时在途的早输入可能后交付",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "half"
+      ],
+      "source_anchors": [
+        "foldpath/pairing.py",
+        "foldpath/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/pairing.py",
+          "foldpath/revisions.py"
+        ],
+        "functions": [
+          "expire",
+          "set"
+        ]
+      }
+    },
+    {
+      "id": "verify-08",
+      "task_type": "质量保障",
+      "capability_family": "endpoint-pair",
+      "subject": "跨根移动关系",
+      "state": "两端均可观察",
+      "invariant": "同一次移动的两端位置需同时保留",
+      "observable": "一条 move 记录含各自覆盖号",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "move"
+      ],
+      "source_anchors": [
+        "foldpath/pairing.py",
+        "foldpath/ingest.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/pairing.py",
+          "foldpath/ingest.py"
+        ],
+        "functions": [
+          "accept",
+          "ingest"
+        ]
+      }
+    },
+    {
+      "id": "verify-09",
+      "task_type": "质量保障",
+      "capability_family": "name-visibility",
+      "subject": "文件名可见资格",
+      "state": "一隐一显",
+      "invariant": "只抑制所有端均隐藏的事件",
+      "observable": "公开移动仍保留完整两端",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "hidden"
+      ],
+      "source_anchors": [
+        "foldpath/visibility.py",
+        "foldpath/pairing.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/visibility.py",
+          "foldpath/pairing.py"
+        ],
+        "functions": [
+          "visible",
+          "emit"
+        ]
+      }
+    },
+    {
+      "id": "verify-10",
+      "task_type": "质量保障",
+      "capability_family": "edition-set",
+      "subject": "策略代次",
+      "state": "操作者并发",
+      "invariant": "旧条件不上位",
+      "observable": "拒绝时携带当前代次",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "foldpath/revisions.py",
+        "foldpath/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/revisions.py",
+          "foldpath/control.py"
+        ],
+        "functions": [
+          "check",
+          "publish"
+        ]
+      }
+    },
+    {
+      "id": "verify-11",
+      "task_type": "质量保障",
+      "capability_family": "history-revert",
+      "subject": "历史策略复原",
+      "state": "返回先前策略",
+      "invariant": "复原以新代次对新摄取生效",
+      "observable": "回执标明原策略代次",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "restore"
+      ],
+      "source_anchors": [
+        "foldpath/control.py",
+        "foldpath/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/control.py",
+          "foldpath/revisions.py"
+        ],
+        "functions": [
+          "restore",
+          "previous"
+        ]
+      }
+    },
+    {
+      "id": "verify-12",
+      "task_type": "质量保障",
+      "capability_family": "frozen-range",
+      "subject": "交接切面",
+      "state": "导出后历史淘汰",
+      "invariant": "捕获区间不可被当前首尾重写",
+      "observable": "旧件能复读整段而新首尾已经不同",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "handoff"
+      ],
+      "source_anchors": [
+        "foldpath/handoff.py",
+        "foldpath/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/handoff.py",
+          "foldpath/journal.py"
+        ],
+        "functions": [
+          "capture",
+          "bounds"
+        ]
+      }
+    },
+    {
+      "id": "verify-13",
+      "task_type": "质量保障",
+      "capability_family": "wire-handoff",
+      "subject": "交接行格式",
+      "state": "文件传送中断",
+      "invariant": "旧接收方需逐行复核终点和连续性",
+      "observable": "截断被拒绝，完整文件读出首尾",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "handoff"
+      ],
+      "source_anchors": [
+        "foldpath/handoff.py",
+        "examples/read_handoff.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/handoff.py",
+          "examples/read_handoff.py"
+        ],
+        "functions": [
+          "encode",
+          "read"
+        ]
+      }
+    },
+    {
+      "id": "verify-14",
+      "task_type": "质量保障",
+      "capability_family": "watch-loss",
+      "subject": "根覆盖断点",
+      "state": "目录被移走有待定半边",
+      "invariant": "受影响待定记录先于覆盖结束结清",
+      "observable": "旧覆盖的结清和新接入顺序可见",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "reattach"
+      ],
+      "source_anchors": [
+        "foldpath/ingest.py",
+        "foldpath/pairing.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/ingest.py",
+          "foldpath/pairing.py"
+        ],
+        "functions": [
+          "ingest",
+          "settle_root"
+        ]
+      }
+    },
+    {
+      "id": "verify-17",
+      "task_type": "质量保障",
+      "capability_family": "watch-loss",
+      "subject": "采集断点类别",
+      "state": "监听总覆盖不可信",
+      "invariant": "旧待定不得在全局断点后错误相连",
+      "observable": "全局断点及各根失联均出现在历史",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "observe"
+      ],
+      "source_anchors": [
+        "foldpath/ingest.py",
+        "foldpath/pairing.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/ingest.py",
+          "foldpath/pairing.py"
+        ],
+        "functions": [
+          "ingest",
+          "discard"
+        ]
+      }
+    },
+    {
+      "id": "maintain-01",
+      "task_type": "项目维护",
+      "capability_family": "coverage-view",
+      "subject": "目录物理身份",
+      "state": "同路径重新出现",
+      "invariant": "同名路径不能继承原监听资格",
+      "observable": "两次接入的设备和 inode 可对照",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "reattach"
+      ],
+      "source_anchors": [
+        "foldpath/roots.py",
+        "foldpath/engine.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/roots.py",
+          "foldpath/engine.py"
+        ],
+        "functions": [
+          "present",
+          "summary"
+        ]
+      }
+    },
+    {
+      "id": "maintain-02",
+      "task_type": "项目维护",
+      "capability_family": "coverage-control",
+      "subject": "目录重接条件",
+      "state": "路径尚不存在",
+      "invariant": "重接失败不能分配覆盖号",
+      "observable": "错误保留旧覆盖号且返回具体系统结果",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "reattach"
+      ],
+      "source_anchors": [
+        "foldpath/roots.py",
+        "foldpath/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/roots.py",
+          "foldpath/control.py"
+        ],
+        "functions": [
+          "reopen",
+          "reattach"
+        ]
+      }
+    },
+    {
+      "id": "maintain-03",
+      "task_type": "项目维护",
+      "capability_family": "watch-counter",
+      "subject": "监听描述符",
+      "state": "流量中目录失联",
+      "invariant": "内核监听数可独立复核",
+      "observable": "状态读取与外部 fdinfo 数量相符",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "observe"
+      ],
+      "source_anchors": [
+        "foldpath/counters.py",
+        "foldpath/linux_watch.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/counters.py",
+          "foldpath/linux_watch.py"
+        ],
+        "functions": [
+          "process",
+          "remove"
+        ]
+      }
+    },
+    {
+      "id": "maintain-04",
+      "task_type": "项目维护",
+      "capability_family": "cut-head",
+      "subject": "继续游标",
+      "state": "位置刚过保留线",
+      "invariant": "下一位置必须在实际保留区内",
+      "observable": "过期响应给出首尾而不返假空页",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "feed"
+      ],
+      "source_anchors": [
+        "foldpath/journal.py",
+        "foldpath/cursor.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/journal.py",
+          "foldpath/cursor.py"
+        ],
+        "functions": [
+          "check_position",
+          "fetch"
+        ]
+      }
+    },
+    {
+      "id": "maintain-05",
+      "task_type": "项目维护",
+      "capability_family": "wait-read",
+      "subject": "在途等候",
+      "state": "安静窗口后写入",
+      "invariant": "等待返回须再确认位置",
+      "observable": "在途请求返回所属实例的可读记录",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "feed"
+      ],
+      "source_anchors": [
+        "foldpath/cursor.py",
+        "foldpath/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/cursor.py",
+          "foldpath/journal.py"
+        ],
+        "functions": [
+          "fetch",
+          "add"
+        ]
+      }
+    },
+    {
+      "id": "maintain-06",
+      "task_type": "项目维护",
+      "capability_family": "history-pressure",
+      "subject": "运行保留额度",
+      "state": "配置缩容",
+      "invariant": "缩容可释放旧位置但不回拨头",
+      "observable": "保留起点立即改变",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "feed"
+      ],
+      "source_anchors": [
+        "foldpath/journal.py",
+        "foldpath/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/journal.py",
+          "foldpath/control.py"
+        ],
+        "functions": [
+          "resize",
+          "publish"
+        ]
+      }
+    },
+    {
+      "id": "maintain-07",
+      "task_type": "项目维护",
+      "capability_family": "pending-settle",
+      "subject": "单边期限",
+      "state": "表中存在旧代半边",
+      "invariant": "既有截止时间不被后来的策略修改",
+      "observable": "同时在途的早输入可能后交付",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "half"
+      ],
+      "source_anchors": [
+        "foldpath/pairing.py",
+        "foldpath/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/pairing.py",
+          "foldpath/revisions.py"
+        ],
+        "functions": [
+          "expire",
+          "set"
+        ]
+      }
+    },
+    {
+      "id": "maintain-08",
+      "task_type": "项目维护",
+      "capability_family": "endpoint-pair",
+      "subject": "跨根移动关系",
+      "state": "两端均可观察",
+      "invariant": "同一次移动的两端位置需同时保留",
+      "observable": "一条 move 记录含各自覆盖号",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "move"
+      ],
+      "source_anchors": [
+        "foldpath/pairing.py",
+        "foldpath/ingest.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/pairing.py",
+          "foldpath/ingest.py"
+        ],
+        "functions": [
+          "accept",
+          "ingest"
+        ]
+      }
+    },
+    {
+      "id": "maintain-09",
+      "task_type": "项目维护",
+      "capability_family": "name-visibility",
+      "subject": "文件名可见资格",
+      "state": "一隐一显",
+      "invariant": "只抑制所有端均隐藏的事件",
+      "observable": "公开移动仍保留完整两端",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "hidden"
+      ],
+      "source_anchors": [
+        "foldpath/visibility.py",
+        "foldpath/pairing.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/visibility.py",
+          "foldpath/pairing.py"
+        ],
+        "functions": [
+          "visible",
+          "emit"
+        ]
+      }
+    },
+    {
+      "id": "maintain-10",
+      "task_type": "项目维护",
+      "capability_family": "edition-set",
+      "subject": "策略代次",
+      "state": "操作者并发",
+      "invariant": "旧条件不上位",
+      "observable": "拒绝时携带当前代次",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "foldpath/revisions.py",
+        "foldpath/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/revisions.py",
+          "foldpath/control.py"
+        ],
+        "functions": [
+          "check",
+          "publish"
+        ]
+      }
+    },
+    {
+      "id": "maintain-11",
+      "task_type": "项目维护",
+      "capability_family": "history-revert",
+      "subject": "历史策略复原",
+      "state": "返回先前策略",
+      "invariant": "复原以新代次对新摄取生效",
+      "observable": "回执标明原策略代次",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "restore"
+      ],
+      "source_anchors": [
+        "foldpath/control.py",
+        "foldpath/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/control.py",
+          "foldpath/revisions.py"
+        ],
+        "functions": [
+          "restore",
+          "previous"
+        ]
+      }
+    },
+    {
+      "id": "maintain-12",
+      "task_type": "项目维护",
+      "capability_family": "frozen-range",
+      "subject": "交接切面",
+      "state": "导出后历史淘汰",
+      "invariant": "捕获区间不可被当前首尾重写",
+      "observable": "旧件能复读整段而新首尾已经不同",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "handoff"
+      ],
+      "source_anchors": [
+        "foldpath/handoff.py",
+        "foldpath/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/handoff.py",
+          "foldpath/journal.py"
+        ],
+        "functions": [
+          "capture",
+          "bounds"
+        ]
+      }
+    },
+    {
+      "id": "maintain-13",
+      "task_type": "项目维护",
+      "capability_family": "wire-handoff",
+      "subject": "交接行格式",
+      "state": "文件传送中断",
+      "invariant": "旧接收方需逐行复核终点和连续性",
+      "observable": "截断被拒绝，完整文件读出首尾",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "handoff"
+      ],
+      "source_anchors": [
+        "foldpath/handoff.py",
+        "examples/read_handoff.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/handoff.py",
+          "examples/read_handoff.py"
+        ],
+        "functions": [
+          "encode",
+          "read"
+        ]
+      }
+    },
+    {
+      "id": "maintain-14",
+      "task_type": "项目维护",
+      "capability_family": "watch-loss",
+      "subject": "根覆盖断点",
+      "state": "目录被移走有待定半边",
+      "invariant": "受影响待定记录先于覆盖结束结清",
+      "observable": "旧覆盖的结清和新接入顺序可见",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "reattach"
+      ],
+      "source_anchors": [
+        "foldpath/ingest.py",
+        "foldpath/pairing.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/ingest.py",
+          "foldpath/pairing.py"
+        ],
+        "functions": [
+          "ingest",
+          "settle_root"
+        ]
+      }
+    },
+    {
+      "id": "maintain-16",
+      "task_type": "项目维护",
+      "capability_family": "cut-head",
+      "subject": "服务实例令牌",
+      "state": "外实例重连",
+      "invariant": "同序号不等于同一实例的窗口",
+      "observable": "返回 409 和当前服务实例",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "feed"
+      ],
+      "source_anchors": [
+        "foldpath/journal.py",
+        "foldpath/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/journal.py",
+          "foldpath/journal.py"
+        ],
+        "functions": [
+          "check_position",
+          "bounds"
+        ]
+      }
+    },
+    {
+      "id": "compare-07",
+      "task_type": "技术讨论",
+      "capability_family": "pending-settle",
+      "subject": "单边期限",
+      "state": "表中存在旧代半边",
+      "invariant": "既有截止时间不被后来的策略修改",
+      "observable": "同时在途的早输入可能后交付",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "half"
+      ],
+      "source_anchors": [
+        "foldpath/pairing.py",
+        "foldpath/revisions.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/pairing.py",
+          "foldpath/revisions.py"
+        ],
+        "functions": [
+          "expire",
+          "set"
+        ]
+      }
+    },
+    {
+      "id": "diagnose-03",
+      "task_type": "问题排查与诊断",
+      "capability_family": "watch-counter",
+      "subject": "监听描述符",
+      "state": "流量中目录失联",
+      "invariant": "内核监听数可独立复核",
+      "observable": "状态读取与外部 fdinfo 数量相符",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "observe"
+      ],
+      "source_anchors": [
+        "foldpath/counters.py",
+        "foldpath/linux_watch.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/counters.py",
+          "foldpath/linux_watch.py"
+        ],
+        "functions": [
+          "process",
+          "remove"
+        ]
+      }
+    },
+    {
+      "id": "diagnose-14",
+      "task_type": "问题排查与诊断",
+      "capability_family": "watch-loss",
+      "subject": "根覆盖断点",
+      "state": "目录被移走有待定半边",
+      "invariant": "受影响待定记录先于覆盖结束结清",
+      "observable": "旧覆盖的结清和新接入顺序可见",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "reattach"
+      ],
+      "source_anchors": [
+        "foldpath/ingest.py",
+        "foldpath/pairing.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/ingest.py",
+          "foldpath/pairing.py"
+        ],
+        "functions": [
+          "ingest",
+          "settle_root"
+        ]
+      }
+    },
+    {
+      "id": "operate-03",
+      "task_type": "部署运维",
+      "capability_family": "watch-counter",
+      "subject": "监听描述符",
+      "state": "流量中目录失联",
+      "invariant": "内核监听数可独立复核",
+      "observable": "状态读取与外部 fdinfo 数量相符",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "observe"
+      ],
+      "source_anchors": [
+        "foldpath/counters.py",
+        "foldpath/linux_watch.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/counters.py",
+          "foldpath/linux_watch.py"
+        ],
+        "functions": [
+          "process",
+          "remove"
+        ]
+      }
+    },
+    {
+      "id": "operate-18",
+      "task_type": "部署运维",
+      "capability_family": "edition-set",
+      "subject": "配置参数语义",
+      "state": "非法等待窗和资源额度",
+      "invariant": "错误请求不推进策略版本",
+      "observable": "非布尔静默或越界数值被拒绝",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "foldpath/options.py",
+        "foldpath/control.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/options.py",
+          "foldpath/control.py"
+        ],
+        "functions": [
+          "parse",
+          "publish"
+        ]
+      }
+    },
+    {
+      "id": "artifact-12",
+      "task_type": "泛Agent需求",
+      "capability_family": "frozen-range",
+      "subject": "交接切面",
+      "state": "导出后历史淘汰",
+      "invariant": "捕获区间不可被当前首尾重写",
+      "observable": "旧件能复读整段而新首尾已经不同",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "handoff"
+      ],
+      "source_anchors": [
+        "foldpath/handoff.py",
+        "foldpath/journal.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/handoff.py",
+          "foldpath/journal.py"
+        ],
+        "functions": [
+          "capture",
+          "bounds"
+        ]
+      }
+    },
+    {
+      "id": "artifact-13",
+      "task_type": "泛Agent需求",
+      "capability_family": "wire-handoff",
+      "subject": "交接行格式",
+      "state": "文件传送中断",
+      "invariant": "旧接收方需逐行复核终点和连续性",
+      "observable": "截断被拒绝，完整文件读出首尾",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "handoff"
+      ],
+      "source_anchors": [
+        "foldpath/handoff.py",
+        "examples/read_handoff.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "foldpath/handoff.py",
+          "examples/read_handoff.py"
+        ],
+        "functions": [
+          "encode",
+          "read"
+        ]
+      }
+    }
+  ]
+}

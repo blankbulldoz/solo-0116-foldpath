@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "language": "HTML + Python",
+  "project_shape": "fullstack",
+  "source_extensions": [
+    ".py",
+    ".html",
+    ".css",
+    ".js"
+  ],
+  "run_command": "python3 -m foldpath --demo /tmp/foldpath-demo",
+  "build_command": "docker build -t foldpath:0116 .",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "move",
+      "command": "docker run --rm foldpath:0116 python -m examples.workflows move && docker run --rm foldpath:0116 python -m examples.workflows move --contrast"
+    },
+    {
+      "workflow_id": "half",
+      "command": "docker run --rm foldpath:0116 python -m examples.workflows half && docker run --rm foldpath:0116 python -m examples.workflows half --contrast"
+    },
+    {
+      "workflow_id": "hidden",
+      "command": "docker run --rm foldpath:0116 python -m examples.workflows hidden && docker run --rm foldpath:0116 python -m examples.workflows hidden --contrast"
+    },
+    {
+      "workflow_id": "feed",
+      "command": "docker run --rm foldpath:0116 python -m examples.workflows feed && docker run --rm foldpath:0116 python -m examples.workflows feed --contrast"
+    },
+    {
+      "workflow_id": "publish",
+      "command": "docker run --rm foldpath:0116 python -m examples.workflows publish && docker run --rm foldpath:0116 python -m examples.workflows publish --contrast"
+    },
+    {
+      "workflow_id": "restore",
+      "command": "docker run --rm foldpath:0116 python -m examples.workflows restore && docker run --rm foldpath:0116 python -m examples.workflows restore --contrast"
+    },
+    {
+      "workflow_id": "reattach",
+      "command": "docker run --rm foldpath:0116 python -m examples.workflows reattach && docker run --rm foldpath:0116 python -m examples.workflows reattach --contrast"
+    },
+    {
+      "workflow_id": "handoff",
+      "command": "docker run --rm foldpath:0116 python -m examples.workflows handoff && docker run --rm foldpath:0116 python -m examples.workflows handoff --contrast"
+    },
+    {
+      "workflow_id": "observe",
+      "command": "docker run --rm foldpath:0116 python -m examples.workflows observe && docker run --rm foldpath:0116 python -m examples.workflows observe --contrast"
+    },
+    {
+      "workflow_id": "web",
+      "command": "docker run --rm foldpath:0116 python -m examples.workflows web && docker run --rm foldpath:0116 python -m examples.workflows web --contrast"
+    }
+  ]
+}
