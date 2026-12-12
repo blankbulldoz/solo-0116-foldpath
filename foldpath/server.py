@@ -1,7 +1,7 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
-from . import assets, handoff, http_body, routes
+from . import assets, handoff, http_body, routes, stream
 from .model import Rejected
 
 class Handler(BaseHTTPRequestHandler):
@@ -23,6 +23,9 @@ class Handler(BaseHTTPRequestHandler):
             elif path.path == '/v1/handoff':
                 self.export()
                 return
+            elif path.path == '/v1/stream':
+                self.streaming(path)
+                return
             else:
                 args = {key: values[-1] for key, values in parse_qs(path.query, keep_blank_values=True).items()}
                 data = routes.query_route(self.server.engine, path.path, args)
@@ -36,6 +39,26 @@ class Handler(BaseHTTPRequestHandler):
                 self.close_connection = True
         except (ConnectionError, TimeoutError):
             self.close_connection = True
+
+    def streaming(self, path):
+        engine = self.server.engine
+        args = {key: values[-1] for key, values in parse_qs(path.query, keep_blank_values=True).items()}
+        # 入参与起始位置在响应头发出前校验，失败按普通请求返回 HTTP 状态码。
+        after, instance, heartbeat = stream.parse(args)
+        self.stream_headers_sent = False
+        try:
+            stream.serve(self, engine.journal, engine.changed, after, instance, heartbeat)
+        except Rejected as error:
+            if not self.stream_headers_sent:
+                # 响应头尚未发出：交给 serve() 的统一错误路径回标准 HTTP 状态码。
+                raise
+            # 响应头已发出，不能再改 HTTP 状态码；以显式错误帧终结，
+            # 给出不可续读的范围与当前边界，连接随即关闭。
+            try:
+                self.wfile.write(stream.error_frame(error))
+                self.wfile.flush()
+            except (ConnectionError, TimeoutError):
+                self.close_connection = True
 
     def do_GET(self):
         self.serve()

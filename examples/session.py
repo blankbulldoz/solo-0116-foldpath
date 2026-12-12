@@ -1,11 +1,13 @@
 import json
 from pathlib import Path
 import select
+import socket
 import subprocess
 import sys
 import tempfile
 import time
 from urllib.error import HTTPError
+from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 class Session:
@@ -54,6 +56,28 @@ class Session:
 
     def desk(self):
         return self.get('/v1/desk')
+
+    def stream(self, after, instance, heartbeat=5):
+        """打开一条持续接收连接，返回套接字与已读出的响应头。
+
+        持续流没有 Content-Length，按行读取 NDJSON 帧；接收方只把完整
+        处理的帧末位置当作确认位置，断开后凭该位置重连续读。
+        """
+        host, port = self.url.removeprefix('http://').split(':')
+        sock = socket.create_connection((host, int(port)), timeout=8)
+        query = f'/v1/stream?after={after}&instance={quote(instance)}&heartbeat={heartbeat}'
+        sock.sendall(f'GET {query} HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n'.encode())
+        head = b''
+        while b'\r\n\r\n' not in head:
+            head += sock.recv(4096)
+        status = int(head.split(b'\r\n', 1)[0].split()[1])
+        if status != 200:
+            body = sock.recv(4096)
+            sock.close()
+            raise RuntimeError(f'持续流建立失败 {status}: {body[:200]!r}')
+        from .streaming import StreamSocket
+        leftover = head.split(b'\r\n\r\n', 1)[1]
+        return StreamSocket(sock, leftover)
 
     def changes(self, kind=None):
         records = self.get('/v1/feed?limit=512')['records']
