@@ -6,6 +6,7 @@ const status = document.querySelector('#policy-status');
 const revision = document.querySelector('#revision');
 let current;
 let editRevision;
+let promises = {};
 
 form.addEventListener('input', () => { editRevision ??= current; });
 
@@ -33,7 +34,8 @@ export function bindPolicies(refresh) {
     event.preventDefault();
     const {pair_ms, retention, hide_dot} = form.elements;
     run(event.submitter, () => request('/v1/policies', {expected:editRevision ?? current,
-      policy:{pair_ms:pair_ms.valueAsNumber, retention:retention.valueAsNumber, hide_dot:hide_dot.checked}}));
+      policy:{pair_ms:pair_ms.valueAsNumber, retention:retention.valueAsNumber, hide_dot:hide_dot.checked,
+        root_retention:promises}}));
   };
   restore.onsubmit = event => {
     event.preventDefault();
@@ -50,6 +52,7 @@ export function renderPolicies(state) {
     form.elements.hide_dot.checked = state.current.policy.hide_dot;
   }
   if (changed) {
+    promises = {...state.current.policy.root_retention};
     const select = restore.elements.revision;
     select.replaceChildren(...state.history.filter(item => item.revision !== current).map(item => {
       const option = node('option', `代次 ${item.revision}`);

@@ -51,6 +51,10 @@
     {
       "workflow_id": "web",
       "command": "docker run --rm foldpath:0116 python -m examples.workflows web && docker run --rm foldpath:0116 python -m examples.workflows web --contrast"
+    },
+    {
+      "workflow_id": "scoped",
+      "command": "docker run --rm foldpath:0116 python -m examples.workflows scoped && docker run --rm foldpath:0116 python -m examples.workflows scoped --contrast"
     }
   ]
 }

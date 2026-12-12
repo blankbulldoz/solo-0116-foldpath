@@ -7,7 +7,7 @@ let previous;
 
 export function renderCover(state, refresh, report) {
   processLine.textContent = `进程 ${state.process.pid} · ${state.process.kernel_watches} 个内核监听 · 覆盖 ${state.roots.filter(r => r.attached).length}/${state.roots.length}`;
-  const identity = JSON.stringify(state.roots);
+  const identity = JSON.stringify([state.roots, state.retention]);
   if (identity !== previous) {
     previous = identity;
     rootList.replaceChildren(...state.roots.map(root => {
@@ -15,6 +15,8 @@ export function renderCover(state, refresh, report) {
       const heading = node('div', undefined, 'root-title');
       heading.append(node('strong', root.name), node('small', root.attached ? '已连接' : '失联'));
       card.append(heading, node('p', root.path), node('p', `覆盖 ${root.coverage} / 节点 ${root.inode}`));
+      const promise = state.retention?.roots?.[root.name];
+      if (promise !== undefined) card.append(node('p', `保留承诺 ${promise} 条`, 'promise'));
       if (!root.attached) {
         const button = node('button', '重新监听');
         button.onclick = async () => {

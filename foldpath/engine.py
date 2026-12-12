@@ -18,7 +18,7 @@ class Engine:
         self.finished = Event()
         self.revisions = Revisions()
         self.stats = Counters()
-        self.journal = Journal(self.revisions.current.policy.retention, self.changed)
+        self.journal = Journal(self.revisions.current.policy, self.changed, tuple(mapping))
         self.pairing = Pairing(self.journal.add)
         try:
             self.roots = Roots(mapping, self.source)
@@ -54,6 +54,7 @@ class Engine:
     def summary(self):
         with self.changed:
             return {**self.journal.bounds(), 'revision': asdict(self.revisions.current),
+                    'retention': {'global': self.journal.retention, 'roots': self.journal.promises},
                     'roots': [root.present() for root in self.roots.by_name.values()],
                     'capture': {**asdict(self.stats), 'pending': len(self.pairing.pending)},
                     'process': process(self.source.fd)}

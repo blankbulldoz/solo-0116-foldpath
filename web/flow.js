@@ -49,7 +49,7 @@ export async function refreshFeed() {
     }
   } catch (error) {
     if (error.status !== 410 && error.status !== 409) throw error;
-    gap.textContent = `${error.message}。当前保留线 ${error.data.first}。`;
+    gap.textContent = `${error.message}。${error.data.root ? `${error.data.root} ` : ''}当前保留线 ${error.data.first}。`;
     gap.hidden = false;
     resume.hidden = false;
     blocked = true;
