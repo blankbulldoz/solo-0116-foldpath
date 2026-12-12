@@ -5,12 +5,17 @@ import time
 import uuid
 
 
-def whirl(base, count, pace, prefix=None, start=0):
+def whirl(base, count, pace, prefix=None, start=0, hidden=True):
+    """持续写移：先在 intake 落盘（hidden=True 时用点名），再移入 press。
+
+    hidden=False 时写入与移动两端均为普通显式名，用于复核 hide_dot 策略
+    对“纯隐藏名事件”的抑制只在端名全部以点开头时生效。
+    """
     prefix = prefix or uuid.uuid4().hex[:8]
     for index in range(start, start + count):
         name = f'{prefix}-{index:04d}.bin'
-        writing = base / 'intake' / f'.{name}'
-        writing.write_bytes(index.to_bytes(4, 'big') * 32)
+        writing = base / 'intake' / (f'.{name}' if hidden else name)
+        writing.write_bytes(index.to_bytes(4, byteorder='big') * 32)
         writing.rename(base / 'press' / name)
         if pace:
             time.sleep(pace)

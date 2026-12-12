@@ -32,3 +32,14 @@ docker run --rm foldpath-local python -m examples.workflows
 ```
 
 也可分别运行 `move`、`half`、`hidden`、`feed`、`publish`、`restore`、`reattach`、`handoff`、`observe` 或 `web`。末尾加 `--contrast` 运行同一入口的边界工况。程序创建隔离临时目录，并通过真实 HTTP 读取和施加变更。自动测试套件当前留待后续。
+
+## 故障换班演练与手册
+
+持续产生文件操作时，“没有新变化”可能是接收方位置过期、某目录实际失联或线上 `hide_dot` 让纯隐藏名静默三类不同现场。以 192 次持续写移为基准，可一键复演这三类、静默与位置过期同时出现的组合现场，以及“HTTP 成功不等于覆盖恢复”的误操作专演：
+
+```sh
+python3 -m examples.handover_drill            # 全部五个现场，全 PASS 退出码 0
+python3 -m examples.handover_drill stale lost # 指定现场
+```
+
+输出为 JSON Lines，每个现场含 60 秒三轴分诊、可交叉核对的证据（HTTP 状态、desk 覆盖、文件系统 dev/inode、/proc 监听数、接收方逐页计数）、下一步动作、处置后可继续的接收方与仍须销账的缺口，并对同一进程持续服务、旁路 192 次移动继续交付给出实测断言。分诊判读、证据清单和红线见 [`docs/换班手册.md`](docs/换班手册.md)。
