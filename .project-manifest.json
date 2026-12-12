@@ -42,10 +42,11 @@
     },
     {
       "id": "journal",
-      "purpose": "序列化位置、保留预算和长等待读取",
+      "purpose": "序列化位置、保留预算、长等待读取与退场代次收尾",
       "paths": [
         "foldpath/journal.py",
-        "foldpath/cursor.py"
+        "foldpath/cursor.py",
+        "foldpath/settlement.py"
       ]
     },
     {
@@ -214,6 +215,24 @@
         "登记重接边界"
       ],
       "verification": "docker run --rm foldpath:0116 python -m examples.workflows reattach && docker run --rm foldpath:0116 python -m examples.workflows reattach --contrast"
+    },
+    {
+      "id": "settle",
+      "name": "核对旧代次收尾位置",
+      "entry": "GET 与 POST /v1/settlement",
+      "success": "旧半边结清后才宣布收尾并给出看全旧版的位置",
+      "failure": "位置被保留淘汰后区分结清与不可读全",
+      "module_ids": [
+        "transport",
+        "capture",
+        "policy",
+        "journal"
+      ],
+      "steps": [
+        "在旧代留一侧并在线缩短等待窗",
+        "新代继续交付并等旧边到期给出 through"
+      ],
+      "verification": "docker run --rm foldpath:0116 python -m examples.workflows settle && docker run --rm foldpath:0116 python -m examples.workflows settle --contrast"
     },
     {
       "id": "handoff",

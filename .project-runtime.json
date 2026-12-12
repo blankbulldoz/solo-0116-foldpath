@@ -41,6 +41,10 @@
       "command": "docker run --rm foldpath:0116 python -m examples.workflows reattach && docker run --rm foldpath:0116 python -m examples.workflows reattach --contrast"
     },
     {
+      "workflow_id": "settle",
+      "command": "docker run --rm foldpath:0116 python -m examples.workflows settle && docker run --rm foldpath:0116 python -m examples.workflows settle --contrast"
+    },
+    {
       "workflow_id": "handoff",
       "command": "docker run --rm foldpath:0116 python -m examples.workflows handoff && docker run --rm foldpath:0116 python -m examples.workflows handoff --contrast"
     },

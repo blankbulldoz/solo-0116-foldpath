@@ -7,9 +7,11 @@ def publish(engine, expected, raw):
     with engine.changed:
         engine.require_running()
         engine.revisions.check(expected)
+        previous = engine.revisions.current.revision
         record = engine.revisions.set(policy)
         engine.journal.resize(policy.retention)
-        return record
+        engine.settlement.retire(previous, record['revision'])
+        return {**record, 'settling': engine.settlement.view(previous)}
 
 
 def restore(engine, expected, revision):
@@ -17,9 +19,11 @@ def restore(engine, expected, revision):
         engine.require_running()
         engine.revisions.check(expected)
         policy = engine.revisions.previous(revision)
+        previous = engine.revisions.current.revision
         record = engine.revisions.set(policy, restored_from=revision)
         engine.journal.resize(policy.retention)
-        return record
+        engine.settlement.retire(previous, record['revision'])
+        return {**record, 'settling': engine.settlement.view(previous)}
 
 
 def reattach(engine, name, coverage):

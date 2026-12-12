@@ -32,8 +32,15 @@ export function renderCover(state, refresh, report) {
       return card;
     }));
   }
+  const settling = state.settlement;
+  const retiring = settling.retirements.filter(item => !item.settled).map(item => item.revision);
+  const closing = settling.retirements.length === 0 ? '无退场代次'
+    : settling.settled ? '已结清' : `等待代次 ${retiring.join('、')}`;
   counters.replaceChildren(...[
-    ['等候移动半边', state.capture.pending], ['内核通知', state.capture.notices],
+    ['等候移动半边', state.capture.pending], ['旧代收尾', closing],
+    ['看全旧版位置', settling.through ?? '—'],
+    ['旧版仍可读', settling.retirements.length === 0 ? '—' : (settling.readable ? '是' : '已淘汰')],
+    ['内核通知', state.capture.notices],
     ['采集断点', state.capture.overflows], ['开放描述符', state.process.open_fds],
     ['进程 CPU 毫秒', state.process.cpu_ms], ['峰值内存 KiB', state.process.peak_kib]
   ].flatMap(([label, value]) => [node('dt', label), node('dd', value)]));

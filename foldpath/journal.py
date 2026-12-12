@@ -1,4 +1,4 @@
-from collections import deque
+from collections import OrderedDict, deque
 from dataclasses import dataclass
 import uuid
 
@@ -16,6 +16,9 @@ class Journal:
         self.retention = retention
         self.entries = deque()
         self.changed = changed
+        self.on_add = None
+        self.last_revision = OrderedDict()
+        self.first_revision = OrderedDict()
 
     @property
     def first(self):
@@ -31,13 +34,34 @@ class Journal:
     def resize(self, retention):
         self.retention = retention
         self.trim()
-        self.changed.notify_all()
+        self.notify()
+
+    def notify(self):
+        try:
+            self.changed.notify_all()
+        except RuntimeError:
+            pass
 
     def add(self, change):
         self.head += 1
         self.entries.append(Record(self.head, change))
         self.trim()
-        self.changed.notify_all()
+        self.last_revision[change.revision] = self.head
+        self.first_revision.setdefault(change.revision, self.head)
+        while len(self.last_revision) > 64:
+            stale = next(iter(self.last_revision))
+            del self.last_revision[stale]
+            self.first_revision.pop(stale, None)
+        if self.on_add is not None:
+            self.on_add(change.revision, self.head)
+        self.notify()
+        return self.head
+
+    def last_position(self, revision):
+        return self.last_revision.get(revision, 0)
+
+    def first_position(self, revision):
+        return self.first_revision.get(revision, 0)
 
     def check_position(self, after, instance):
         bounds = self.bounds()

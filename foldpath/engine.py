@@ -10,6 +10,7 @@ from .model import Change, Rejected
 from .pairing import Pairing
 from .revisions import Revisions
 from .roots import Roots
+from .settlement import Settlement
 
 class Engine:
     def __init__(self, mapping):
@@ -20,6 +21,8 @@ class Engine:
         self.stats = Counters()
         self.journal = Journal(self.revisions.current.policy.retention, self.changed)
         self.pairing = Pairing(self.journal.add)
+        self.settlement = Settlement(self.journal, self.pairing.pending_count)
+        self.journal.on_add = self.settlement.record_added
         try:
             self.roots = Roots(mapping, self.source)
             self.worker = Thread(target=self.run, name='foldpath-capture', daemon=True)
@@ -41,11 +44,13 @@ class Engine:
                         self.stats.notices += len(batch)
                         for notice in batch:
                             ingest(self, notice, now)
+                    self.settlement.sweep()
         except (OSError, ValueError) as error:
             with self.changed:
                 self.stats.failure = str(error)
                 self.pairing.discard()
                 self.journal.add(Change('capture_gap', self.revisions.current.revision, reason='capture_stopped'))
+                self.settlement.sweep()
 
     def require_running(self):
         if self.stats.failure is not None:
@@ -53,7 +58,9 @@ class Engine:
 
     def summary(self):
         with self.changed:
-            return {**self.journal.bounds(), 'revision': asdict(self.revisions.current),
+            edition = self.revisions.current
+            return {**self.journal.bounds(), 'revision': asdict(edition),
+                    'settlement': self.settlement.summary(),
                     'roots': [root.present() for root in self.roots.by_name.values()],
                     'capture': {**asdict(self.stats), 'pending': len(self.pairing.pending)},
                     'process': process(self.source.fd)}
