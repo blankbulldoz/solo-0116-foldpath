@@ -20,8 +20,9 @@ docker run --rm -p 127.0.0.1:8765:8765 foldpath-local
 | POST | `/v1/policies` | `expected` 当前代次与 `policy`，后者含 `pair_ms`、`retention`、`hide_dot` |
 | POST | `/v1/restore` | `expected` 当前代次与 `revision` 历史代次 |
 | POST | `/v1/reattach` | `root` 逻辑名与 `coverage` 当前覆盖号 |
+| POST | `/v1/switch` | `root` 逻辑名、`coverage` 当前覆盖号与 `path` 候选目录绝对路径 |
 
-`pair_ms` 20–2000 毫秒，`retention` 16–8192 条，`hide_dot` 为布尔值。`limit` 1–512，`wait` 0–2 秒。空页会带头部位置。过期页返回 410 与保留线，不能解释为尚无更新。外实例或超前位置返回 409。事件的 `sequence` 表示提交可见顺序，等待中的较早移动允许在较新的普通事件之后交付。普通端点对应逻辑名、覆盖号和原始名字。`coverage_lost`、`coverage_opened` 与 `capture_gap` 单独解释，详见规格。
+`pair_ms` 20–2000 毫秒，`retention` 16–8192 条，`hide_dot` 为布尔值。`limit` 1–512，`wait` 0–2 秒。空页会带头部位置。过期页返回 410 与保留线，不能解释为尚无更新。外实例或超前位置返回 409。事件的 `sequence` 表示提交可见顺序，等待中的较早移动允许在较新的普通事件之后交付。普通端点对应逻辑名、覆盖号和原始名字。`coverage_lost`、`coverage_opened`、`coverage_switched` 与 `capture_gap` 单独解释，详见规格。换接要求目录仍在采集、覆盖号与当前一致且候选路径可建立监听；成功后历史留下换接边界，此前接到的移动半边按原覆盖结清，此后旧路径的写入不进入新覆盖。
 
 下载的交接件可用 `python3 -m examples.read_handoff < foldpath-handoff.jsonl` 复核格式和位置连续性。
 

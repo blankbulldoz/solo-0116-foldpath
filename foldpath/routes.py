@@ -20,4 +20,6 @@ def command_route(engine, path, request):
         return control.restore(engine, *control.fields(request, 'expected', 'revision'))
     if path == '/v1/reattach':
         return control.reattach(engine, *control.fields(request, 'root', 'coverage'))
+    if path == '/v1/switch':
+        return control.switch(engine, *control.fields(request, 'root', 'coverage', 'path'))
     raise Rejected(404, '此入口不存在')

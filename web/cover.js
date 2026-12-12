@@ -15,6 +15,27 @@ export function renderCover(state, refresh, report) {
       const heading = node('div', undefined, 'root-title');
       heading.append(node('strong', root.name), node('small', root.attached ? '已连接' : '失联'));
       card.append(heading, node('p', root.path), node('p', `覆盖 ${root.coverage} / 节点 ${root.inode}`));
+      if (root.attached) {
+        const form = node('form', undefined, 'switch');
+        const input = node('input');
+        input.placeholder = '候选目录绝对路径';
+        input.required = true;
+        input.setAttribute('aria-label', `${root.name} 候选目录路径`);
+        const button = node('button', '换接');
+        form.append(input, button);
+        form.onsubmit = async event => {
+          event.preventDefault();
+          button.disabled = true;
+          try {
+            await request('/v1/switch', {root: root.name, coverage: root.coverage, path: input.value.trim()});
+            await refresh();
+          } catch (error) {
+            button.disabled = false;
+            report(error.message);
+          }
+        };
+        card.append(form);
+      }
       if (!root.attached) {
         const button = node('button', '重新监听');
         button.onclick = async () => {

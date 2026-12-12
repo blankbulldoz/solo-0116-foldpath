@@ -31,6 +31,10 @@ def reattach(engine, name, coverage):
         return root.present()
 
 
+def switch(engine, name, coverage, path):
+    return engine.switch(name, coverage, path)
+
+
 def fields(data, *keys):
     if set(data) != set(keys):
         raise Rejected(400, '请求字段不完整或含未知项')

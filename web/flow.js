@@ -5,7 +5,7 @@ const range = document.querySelector('#range');
 const gap = document.querySelector('#gap');
 const resume = document.querySelector('#resume');
 const labels = {move:'移动', moved_in:'移入', moved_out:'移出', write:'写完', remove:'移除',
-  coverage_lost:'覆盖失联', coverage_opened:'覆盖接入', capture_gap:'采集断点'};
+  coverage_lost:'覆盖失联', coverage_opened:'覆盖接入', coverage_switched:'覆盖换接', capture_gap:'采集断点'};
 let after;
 let instance;
 let blocked = false;
