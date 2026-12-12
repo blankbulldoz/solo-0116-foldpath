@@ -84,6 +84,14 @@
         "web/index.html",
         "web/policies.js"
       ]
+    },
+    {
+      "id": "preview",
+      "purpose": "限时对照预演：同一流量下现行与草案策略的逐项交付和结清",
+      "paths": [
+        "foldpath/preview.py",
+        "web/preview.js"
+      ]
     }
   ],
   "workflows": [
@@ -268,6 +276,46 @@
         "请求当前覆盖和进程状态"
       ],
       "verification": "docker run --rm foldpath:0116 python -m examples.workflows web && docker run --rm foldpath:0116 python -m examples.workflows web --contrast"
+    },
+    {
+      "id": "preview",
+      "name": "限时对照预演策略草案",
+      "entry": "POST /v1/preview 与 GET /v1/preview/<id>",
+      "success": "同一段真实流量下逐项核对两侧记录、仅一侧可见变化与单边结清，结果在末笔后 1 秒内给齐",
+      "failure": "期间发布新代次时结果标出所比较版本且旧对比不能批准当前版本",
+      "module_ids": [
+        "transport",
+        "capture",
+        "policy",
+        "journal",
+        "preview",
+        "workbench"
+      ],
+      "steps": [
+        "冻结现行代次并开预演",
+        "分别结算现行与草案流量",
+        "核对差异与结清时间"
+      ],
+      "verification": "docker run --rm foldpath:0116 python -m examples.workflows preview && docker run --rm foldpath:0116 python -m examples.workflows preview --contrast"
+    },
+    {
+      "id": "preview-settle",
+      "name": "预演单边移动的结清时刻",
+      "entry": "POST /v1/preview 与 GET /v1/preview/<id>",
+      "success": "进出未监听目录的单边与跨根成对移动分别按各自等待窗结清",
+      "failure": "放宽等待窗的草案更晚结清，正式交付不受草案影响",
+      "module_ids": [
+        "transport",
+        "capture",
+        "policy",
+        "journal",
+        "preview"
+      ],
+      "steps": [
+        "制造单边与成对移动",
+        "比较两侧结清时刻"
+      ],
+      "verification": "docker run --rm foldpath:0116 python -m examples.workflows preview-settle && docker run --rm foldpath:0116 python -m examples.workflows preview-settle --contrast"
     }
   ],
   "complexity": {
@@ -281,7 +329,8 @@
       "监听覆盖代次",
       "冻结切面交接",
       "在线长等待",
-      "进程级交叉观察"
+      "进程级交叉观察",
+      "限时双策略预演"
     ]
   }
 }

@@ -40,6 +40,22 @@
           <form id="restore"><label>历史代次<select name="revision" aria-label="历史代次" disabled></select></label><button type="submit" disabled>复原</button></form>
           <p id="policy-status" role="status"></p>
         </section>
+        <section class="control preview">
+          <div class="heading"><h2>限时预演</h2><output id="preview-window-label">草案对比</output></div>
+          <form id="preview-form">
+            <label>移动等待 <span>毫秒</span><input name="pair_ms" type="number" min="20" max="2000" value="20" required></label>
+            <label>历史保留 <span>条</span><input name="retention" type="number" min="16" max="8192" value="1024" required></label>
+            <label class="toggle"><input name="hide_dot" type="checkbox" checked> 草案静默纯隐藏名变更</label>
+            <label>观察窗口 <span>毫秒</span><input id="preview-window" type="number" min="100" max="60000" value="4000" required></label>
+            <button id="preview-start" type="button">开始预演</button>
+          </form>
+          <div id="preview-summary" class="preview-summary" aria-live="polite"></div>
+          <div id="preview-details" hidden>
+            <div id="preview-sections"></div>
+            <button id="preview-approve" type="button" disabled>按该草案发布</button>
+          </div>
+          <p id="preview-status" role="status"></p>
+        </section>
         <section class="counters">
           <div class="heading"><h2>运行计数</h2><span>当前进程</span></div>
           <dl id="counters"></dl>

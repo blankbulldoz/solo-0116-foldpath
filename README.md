@@ -20,8 +20,13 @@ docker run --rm -p 127.0.0.1:8765:8765 foldpath-local
 | POST | `/v1/policies` | `expected` 当前代次与 `policy`，后者含 `pair_ms`、`retention`、`hide_dot` |
 | POST | `/v1/restore` | `expected` 当前代次与 `revision` 历史代次 |
 | POST | `/v1/reattach` | `root` 逻辑名与 `coverage` 当前覆盖号 |
+| POST | `/v1/preview` | `expected` 当前代次、`policy` 草案，可选 `window_ms`；返回 `id`、`compared_revision` 与 `approval` |
+| GET | `/v1/preview/<id>` | 两侧逐项记录、仅一侧可见的变化、单边结清时间与是否已失效 |
+| GET | `/v1/previews` | 本实例最近预演及其比较代次与失效状态 |
 
 `pair_ms` 20–2000 毫秒，`retention` 16–8192 条，`hide_dot` 为布尔值。`limit` 1–512，`wait` 0–2 秒。空页会带头部位置。过期页返回 410 与保留线，不能解释为尚无更新。外实例或超前位置返回 409。事件的 `sequence` 表示提交可见顺序，等待中的较早移动允许在较新的普通事件之后交付。普通端点对应逻辑名、覆盖号和原始名字。`coverage_lost`、`coverage_opened` 与 `capture_gap` 单独解释，详见规格。
+
+发布时可附预演返回的 `approval`。预演把同一段真实内核流量同时交给现行策略和草案策略，逐项给出两侧记录、仅一侧可见的变化和单边移动各自的结清时间；它不写历史、不推进代次、不动采集线程的待配对表，故正式读取与在途等待不受影响。观察窗口默认 4000 毫秒（100–60000），流量安静 350 毫秒且两侧待配对清空后会提前结束，结果在 `done` 时给齐。预演期间若另一班发布了策略，返回里的 `stale` 为真、`compared_revision` 标出仍是旧版，`approval` 清空；用旧对比的凭证发布会被 409 拒绝，须重新预演。
 
 下载的交接件可用 `python3 -m examples.read_handoff < foldpath-handoff.jsonl` 复核格式和位置连续性。
 
@@ -31,4 +36,4 @@ docker run --rm -p 127.0.0.1:8765:8765 foldpath-local
 docker run --rm foldpath-local python -m examples.workflows
 ```
 
-也可分别运行 `move`、`half`、`hidden`、`feed`、`publish`、`restore`、`reattach`、`handoff`、`observe` 或 `web`。末尾加 `--contrast` 运行同一入口的边界工况。程序创建隔离临时目录，并通过真实 HTTP 读取和施加变更。自动测试套件当前留待后续。
+也可分别运行 `move`、`half`、`hidden`、`feed`、`publish`、`restore`、`reattach`、`handoff`、`observe`、`web`、`preview` 或 `preview-settle`。`preview` 演示隐藏名草案，`preview-settle` 演示移入未监听目录的单边与跨根移动各自的结清时间。末尾加 `--contrast` 运行同一入口的边界工况。程序创建隔离临时目录，并通过真实 HTTP 读取和施加变更。自动测试套件当前留待后续。

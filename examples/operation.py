@@ -69,7 +69,7 @@ def observe(session, contrast):
 
 
 def web(session, contrast):
-    pages = ['/','/desk.css','/desk.js','/client.js','/cover.js','/flow.js','/policies.js']
+    pages = ['/','/desk.css','/desk.js','/client.js','/cover.js','/flow.js','/policies.js','/preview.js']
     lengths = {path: len(session.get(path, raw=True)) for path in pages}
     if contrast:
         session.get('/unavailable', status=404)

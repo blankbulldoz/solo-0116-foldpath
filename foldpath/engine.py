@@ -8,6 +8,7 @@ from .journal import Journal
 from .linux_watch import LinuxWatch
 from .model import Change, Rejected
 from .pairing import Pairing
+from .preview import Previews
 from .revisions import Revisions
 from .roots import Roots
 
@@ -20,6 +21,7 @@ class Engine:
         self.stats = Counters()
         self.journal = Journal(self.revisions.current.policy.retention, self.changed)
         self.pairing = Pairing(self.journal.add)
+        self.previews = Previews(self)
         try:
             self.roots = Roots(mapping, self.source)
             self.worker = Thread(target=self.run, name='foldpath-capture', daemon=True)
@@ -35,16 +37,19 @@ class Engine:
                 with self.changed:
                     now = time.monotonic()
                     self.pairing.expire(now)
+                    self.previews.tick(now)
                     if ready:
                         batch = self.source.receive()
                         self.stats.reads += 1
                         self.stats.notices += len(batch)
                         for notice in batch:
+                            self.previews.observe(notice, now)
                             ingest(self, notice, now)
         except (OSError, ValueError) as error:
             with self.changed:
                 self.stats.failure = str(error)
                 self.pairing.discard()
+                self.previews.abort('capture_stopped')
                 self.journal.add(Change('capture_gap', self.revisions.current.revision, reason='capture_stopped'))
 
     def require_running(self):
@@ -55,7 +60,8 @@ class Engine:
         with self.changed:
             return {**self.journal.bounds(), 'revision': asdict(self.revisions.current),
                     'roots': [root.present() for root in self.roots.by_name.values()],
-                    'capture': {**asdict(self.stats), 'pending': len(self.pairing.pending)},
+                    'capture': {**asdict(self.stats), 'pending': len(self.pairing.pending),
+                                'previews': len(self.previews.sessions)},
                     'process': process(self.source.fd)}
 
     def close(self):

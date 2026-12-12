@@ -4,7 +4,7 @@ BASE = Path(__file__).resolve().parent.parent / 'web'
 ASSETS = {'/': ('index.html', 'text/html'),
           '/desk.css': ('desk.css', 'text/css'),
           **{f'/{name}.js': (f'{name}.js', 'application/javascript')
-             for name in ('desk', 'client', 'cover', 'flow', 'policies')}}
+             for name in ('desk', 'client', 'cover', 'flow', 'policies', 'preview')}}
 
 
 def asset(path):

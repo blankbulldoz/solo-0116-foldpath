@@ -51,6 +51,14 @@
     {
       "workflow_id": "web",
       "command": "docker run --rm foldpath:0116 python -m examples.workflows web && docker run --rm foldpath:0116 python -m examples.workflows web --contrast"
+    },
+    {
+      "workflow_id": "preview",
+      "command": "docker run --rm foldpath:0116 python -m examples.workflows preview && docker run --rm foldpath:0116 python -m examples.workflows preview --contrast"
+    },
+    {
+      "workflow_id": "preview-settle",
+      "command": "docker run --rm foldpath:0116 python -m examples.workflows preview-settle && docker run --rm foldpath:0116 python -m examples.workflows preview-settle --contrast"
     }
   ]
 }

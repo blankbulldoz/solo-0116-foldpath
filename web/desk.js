@@ -2,6 +2,7 @@ import {request} from './client.js';
 import {renderCover} from './cover.js';
 import {refreshFeed} from './flow.js';
 import {bindPolicies, notice, renderPolicies} from './policies.js';
+import {bindPreview, fillDraft} from './preview.js';
 
 const connection = document.querySelector('#connection');
 let active;
@@ -16,6 +17,7 @@ async function update() {
   connection.classList.toggle('bad', Boolean(state.capture.failure));
   renderCover(state, refresh, notice);
   renderPolicies(policies);
+  fillDraft(policies.current.policy);
   await refreshFeed();
 }
 
@@ -31,4 +33,5 @@ async function tick() {
 }
 
 bindPolicies(refresh);
+bindPreview(refresh);
 tick();
