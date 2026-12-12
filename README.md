@@ -31,4 +31,14 @@ docker run --rm -p 127.0.0.1:8765:8765 foldpath-local
 docker run --rm foldpath-local python -m examples.workflows
 ```
 
-也可分别运行 `move`、`half`、`hidden`、`feed`、`publish`、`restore`、`reattach`、`handoff`、`observe` 或 `web`。末尾加 `--contrast` 运行同一入口的边界工况。程序创建隔离临时目录，并通过真实 HTTP 读取和施加变更。自动测试套件当前留待后续。
+也可分别运行 `move`、`half`、`hidden`、`feed`、`publish`、`restore`、`reattach`、`handoff`、`observe` 或 `web`。末尾加 `--contrast` 运行同一入口的边界工况。程序创建隔离临时目录，并通过真实 HTTP 读取和施加变更。
+
+## 三者耦合回归
+
+单项演练各自独占服务实例，不能证明移动、保留缩容与目录重接叠在一起时成功回执仍可信。耦合回归在同一段流量里穿插三者：
+
+```sh
+python3 -m unittest tests.test_coupled_regression -v
+```
+
+它先留下真实移动的移出单边，趁等待窗未结清用 80 次写入填满 32 条保留，让该读者位置过期；随后目录离开，并分别以“原目录回来”和“新目录取代”重接，核对移动交付、历史断点、重接后的目录身份，以及旧覆盖数据不会被当作新覆盖。另有“先结清移动再断开”的反序工况，用移动记录与旧覆盖数据的先后位置区分归属。原进程上的旁路写入由连续读者全程领取；测试连续复跑 10 轮，整体须在 45 秒内完成，并逐阶段断言旁路交付没有停。直接启动 `python -m foldpath` 子进程，不依赖容器，也不需要 pytest。

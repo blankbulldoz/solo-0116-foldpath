@@ -10,7 +10,7 @@
   ],
   "run_command": "python3 -m foldpath --demo /tmp/foldpath-demo",
   "build_command": "docker build -t foldpath:0116 .",
-  "testing": "deferred",
+  "testing": "python3 -m unittest tests.test_coupled_regression",
   "workflow_checks": [
     {
       "workflow_id": "move",
