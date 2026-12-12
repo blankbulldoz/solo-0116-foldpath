@@ -21,7 +21,8 @@ class Handler(BaseHTTPRequestHandler):
                 http_body.payload(self, 200, content, mime)
                 return
             elif path.path == '/v1/handoff':
-                self.export()
+                args = {key: values[-1] for key, values in parse_qs(path.query, keep_blank_values=True).items()}
+                self.export(args)
                 return
             else:
                 args = {key: values[-1] for key, values in parse_qs(path.query, keep_blank_values=True).items()}
@@ -43,16 +44,41 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         self.serve(command=True)
 
-    def export(self):
-        header, records = handoff.capture(self.server.engine)
+    def export(self, args):
+        requested = args.get('format', handoff.V1)
+        requested = {'1': handoff.V1, '2': handoff.V2}.get(requested, requested)
+        if requested not in (*handoff.FORMATS, 'both'):
+            raise Rejected(400, '不支持的交接格式', formats=[*handoff.FORMATS, 'both'])
+        cut = handoff.capture(self.server.engine)
+        if requested == 'both':
+            boundary = 'foldpath-cut-' + cut.root_digest.split(':', 1)[1][:32]
+            self.send_response(200)
+            self.send_header('Content-Type', f'multipart/mixed; boundary="{boundary}"')
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Connection', 'close')
+            self.send_header('X-Foldpath-Cut', cut.root_digest)
+            self.end_headers()
+            self.close_connection = True
+            for block in handoff.bundle(cut, boundary):
+                self.wfile.write(block)
+            return
+        if requested == handoff.V1:
+            filename, content_type, encoder = ('foldpath-handoff.jsonl',
+                                               'application/x-ndjson; charset=utf-8',
+                                               handoff.encode_v1)
+        else:
+            filename, content_type, encoder = ('foldpath-handoff-v2.jsonl',
+                                               'application/x-ndjson; charset=utf-8',
+                                               handoff.encode_v2)
         self.send_response(200)
-        self.send_header('Content-Type', 'application/x-ndjson; charset=utf-8')
+        self.send_header('Content-Type', content_type)
         self.send_header('Cache-Control', 'no-store')
         self.send_header('Connection', 'close')
-        self.send_header('Content-Disposition', 'attachment; filename="foldpath-handoff.jsonl"')
+        self.send_header('X-Foldpath-Cut', cut.root_digest)
+        self.send_header('Content-Disposition', f'attachment; filename="{filename}"')
         self.end_headers()
         self.close_connection = True
-        for block in handoff.encode(header, records):
+        for block in encoder(cut):
             self.wfile.write(block)
 
     def log_message(self, format, *args):

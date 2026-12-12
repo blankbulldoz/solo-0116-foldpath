@@ -2,13 +2,13 @@
 import argparse
 import json
 
-from . import capture, reading, operation, reconnect
+from . import capture, reading, operation, reconnect, migration
 from .session import Session
 
 WORKFLOWS = {'move': capture.move, 'half': capture.half, 'hidden': capture.hidden,
              'feed': reading.feed, 'publish': operation.publish, 'restore': operation.restore,
              'reattach': reconnect.reattach, 'handoff': reading.handoff,
-             'observe': operation.observe, 'web': operation.web}
+             'observe': operation.observe, 'web': operation.web, 'migration': migration.migration}
 
 
 def main():
