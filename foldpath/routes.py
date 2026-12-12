@@ -5,6 +5,9 @@ from .model import Rejected
 def query_route(engine, path, query):
     if path == '/v1/feed':
         return cursor.fetch(engine.journal, engine.changed, *cursor.parse(query))
+    if path == '/v1/voucher':
+        with engine.changed:
+            return engine.vouchers.fetch(query.get('token'))
     if path == '/v1/desk':
         return engine.summary()
     if path == '/v1/policies':

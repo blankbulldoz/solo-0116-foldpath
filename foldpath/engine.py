@@ -10,6 +10,7 @@ from .model import Change, Rejected
 from .pairing import Pairing
 from .revisions import Revisions
 from .roots import Roots
+from .vouchers import Vouchers
 
 class Engine:
     def __init__(self, mapping):
@@ -19,6 +20,7 @@ class Engine:
         self.revisions = Revisions()
         self.stats = Counters()
         self.journal = Journal(self.revisions.current.policy.retention, self.changed)
+        self.vouchers = Vouchers()
         self.pairing = Pairing(self.journal.add)
         try:
             self.roots = Roots(mapping, self.source)
@@ -56,6 +58,7 @@ class Engine:
             return {**self.journal.bounds(), 'revision': asdict(self.revisions.current),
                     'roots': [root.present() for root in self.roots.by_name.values()],
                     'capture': {**asdict(self.stats), 'pending': len(self.pairing.pending)},
+                    'vouchers': list(self.vouchers.tokens()),
                     'process': process(self.source.fd)}
 
     def close(self):

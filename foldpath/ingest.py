@@ -9,18 +9,18 @@ def ingest(engine, notice, now):
         engine.pairing.discard()
         engine.journal.add(Change('capture_gap', edition.revision, reason='kernel_overflow'))
         for attached in tuple(engine.roots.by_watch.values()):
-            engine.roots.detach(attached)
-            engine.journal.add(Change('coverage_lost', edition.revision, root=attached.name,
-                                      coverage=attached.coverage, reason='kernel_overflow'))
+            at = engine.journal.add(Change('coverage_lost', edition.revision, root=attached.name,
+                                           coverage=attached.coverage, reason='kernel_overflow'))
+            engine.roots.detach(attached, at=at)
         return
     root = engine.roots.by_watch.get(notice.watch)
     if root is None:
         return
     if notice.mask & masks.LOSS:
         engine.pairing.settle_root(root.name)
-        engine.roots.detach(root)
-        engine.journal.add(Change('coverage_lost', edition.revision, root=root.name,
-                                  coverage=root.coverage, reason='directory_detached'))
+        at = engine.journal.add(Change('coverage_lost', edition.revision, root=root.name,
+                                       coverage=root.coverage, reason='directory_detached'))
+        engine.roots.detach(root, at=at)
         return
     if notice.mask & masks.ISDIR or not notice.name:
         return

@@ -38,6 +38,7 @@ class Journal:
         self.entries.append(Record(self.head, change))
         self.trim()
         self.changed.notify_all()
+        return self.head
 
     def check_position(self, after, instance):
         bounds = self.bounds()

@@ -11,6 +11,7 @@ class Root:
     coverage: int = 0
     watch: int | None = None
     identity: tuple[int, int] | None = None
+    lost_at: int | None = None
 
     def present(self):
         return {'name': self.name, 'path': str(self.path), 'coverage': self.coverage,
@@ -38,14 +39,18 @@ class Roots:
         root.identity = identity
         root.watch = watch
         root.coverage += 1
+        root.lost_at = None
         self.by_watch[watch] = root
+        return identity
 
-    def detach(self, root):
+    def detach(self, root, at=None):
         watch = root.watch
         if watch is not None:
             self.source.remove(watch)
             del self.by_watch[watch]
             root.watch = None
+            if at is not None:
+                root.lost_at = at
 
     def reopen(self, name, expected):
         if not isinstance(name, str) or type(expected) is not int:
@@ -55,8 +60,9 @@ class Roots:
             raise Rejected(404, '未知目录根')
         if root.watch is not None or root.coverage != expected:
             raise Rejected(409, '目录仍连接或覆盖号已变', root=root.present())
+        prior = {'coverage': root.coverage, 'identity': root.identity, 'lost_at': root.lost_at}
         try:
-            self.attach(root)
+            identity = self.attach(root)
         except OSError as error:
             raise Rejected(409, '当前路径无法建立监听', errno=error.errno) from error
-        return root
+        return root, prior, identity
